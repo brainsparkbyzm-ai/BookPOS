@@ -23,7 +23,7 @@
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Android, Windows, Chrome",
     "description": "Bookstore and stationery point of sale, billing, barcode scanning, inventory and account management.",
-    "downloadUrl": "https://github.com/brainsparkbyzm-ai/BookPOS/releases/latest"
+    "downloadUrl": "https://brainsparkbyzm-ai.github.io/BookPOS/download.html"
   }
   </script>
   <style>
@@ -105,13 +105,27 @@
     <footer>BookPOS · Official downloads · <a href="https://github.com/brainsparkbyzm-ai/BookPOS/releases">Release history</a></footer>
   </div>
   <script>
-    fetch('https://api.github.com/repos/brainsparkbyzm-ai/BookPOS/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
+    fetch('https://api.github.com/repos/brainsparkbyzm-ai/BookPOS/releases?per_page=20',{headers:{Accept:'application/vnd.github+json'}})
       .then(response=>{if(!response.ok)throw new Error('Release lookup unavailable');return response.json();})
-      .then(release=>{
+      .then(releases=>{
+        const hasAsset=(assets,names)=>assets.some(asset=>names.includes(asset.name));
+        const release=(releases||[]).find(item=>{
+          if(item.draft||item.prerelease)return false;
+          const assets=item.assets||[];
+          const tag=(item.tag_name||'').replace(/^v/i,'');
+          return hasAsset(assets,['BookPOS-Android.apk','BookPOS-Android-v'+tag+'.apk'])
+            &&hasAsset(assets,['BookPOS-Windows-Setup.exe','BookPOS-Windows-Setup-v'+tag+'.exe'])
+            &&hasAsset(assets,['BookPOS-Windows-Portable.exe','BookPOS-Windows-Portable-v'+tag+'.exe']);
+        });
+        if(!release)return;
         const version=document.getElementById('releaseVersion');
         if(version&&release.tag_name)version.textContent=release.tag_name;
         const assets=release.assets||[];
-        const setDownload=(id,names)=>{const asset=assets.find(item=>names.includes(item.name));const link=document.getElementById(id);if(asset&&link)link.href=asset.browser_download_url;};
+        const setDownload=(id,names)=>{
+          const asset=assets.find(item=>names.includes(item.name));
+          const link=document.getElementById(id);
+          if(asset&&link)link.href=asset.browser_download_url;
+        };
         const tag=(release.tag_name||'').replace(/^v/i,'');
         setDownload('androidDownload',['BookPOS-Android.apk','BookPOS-Android-v'+tag+'.apk']);
         setDownload('windowsSetupDownload',['BookPOS-Windows-Setup.exe','BookPOS-Windows-Setup-v'+tag+'.exe']);
