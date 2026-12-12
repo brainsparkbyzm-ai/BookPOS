@@ -58,12 +58,15 @@ jobs:
       - name: Package Windows applications and publish update feed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --win nsis portable --x64 --publish always
+        run: npx electron-builder --win nsis portable --x64 --publish never
       - name: Upload Windows EXE files
         uses: actions/upload-artifact@v4
         with:
           name: BookPOS-Windows-EXE
-          path: release/*.exe
+          path: |
+            release/*.exe
+            release/latest.yml
+            release/*.blockmap
           if-no-files-found: error
           retention-days: 30
 
@@ -300,7 +303,10 @@ jobs:
           if [ -f downloads/android/BookPOS-Android-PlayStore.aab ]; then
             cp downloads/android/BookPOS-Android-PlayStore.aab "release-assets/BookPOS-Android-PlayStore-v${VERSION}.aab"
           fi
+          cp "downloads/windows/BookPOS-${VERSION}-x64.exe" "release-assets/BookPOS-${VERSION}-x64.exe"
           cp "downloads/windows/BookPOS-${VERSION}-x64.exe" "release-assets/BookPOS-Windows-Setup-v${VERSION}.exe"
+          cp "downloads/windows/BookPOS-${VERSION}-x64.exe.blockmap" "release-assets/BookPOS-${VERSION}-x64.exe.blockmap"
+          cp downloads/windows/latest.yml release-assets/latest.yml
           cp "downloads/windows/BookPOS-${VERSION}-x64.exe" "release-assets/BookPOS-Windows-Setup.exe"
           cp "downloads/windows/BookPOS-${VERSION}-Portable.exe" "release-assets/BookPOS-Windows-Portable-v${VERSION}.exe"
           cp "downloads/windows/BookPOS-${VERSION}-Portable.exe" "release-assets/BookPOS-Windows-Portable.exe"
@@ -314,6 +320,9 @@ jobs:
             release-assets/BookPOS-Android-v${{ steps.app_version.outputs.value }}.apk
             release-assets/BookPOS-Android.apk
             release-assets/BookPOS-Android-Build-Info.txt
+            release-assets/BookPOS-${{ steps.app_version.outputs.value }}-x64.exe
+            release-assets/BookPOS-${{ steps.app_version.outputs.value }}-x64.exe.blockmap
+            release-assets/latest.yml
             release-assets/BookPOS-Windows-Setup-v${{ steps.app_version.outputs.value }}.exe
             release-assets/BookPOS-Windows-Setup.exe
             release-assets/BookPOS-Windows-Portable-v${{ steps.app_version.outputs.value }}.exe
