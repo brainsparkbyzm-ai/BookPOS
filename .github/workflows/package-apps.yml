@@ -18,6 +18,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: bookpos-release
+  cancel-in-progress: true
+
 jobs:
   windows-exe:
     name: Windows EXE
