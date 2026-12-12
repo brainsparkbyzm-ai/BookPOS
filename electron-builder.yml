@@ -12,6 +12,11 @@ extraMetadata:
 asar: true
 npmRebuild: false
 nodeGypRebuild: false
+publish:
+  - provider: github
+    owner: brainsparkbyzm-ai
+    repo: BookPOS
+    releaseType: release
 win:
   target:
     - nsis
