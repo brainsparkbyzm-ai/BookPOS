@@ -1,10 +1,21 @@
-const { app, BrowserWindow, net, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, net, protocol, session, shell, dialog } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const APP_SCHEME = 'bookpos';
 const APP_HOST = 'app';
 const DIST_DIR = path.resolve(__dirname, '..', 'dist');
+let mainWindow = null;
+let autoUpdater = null;
+
+try {
+  ({ autoUpdater } = require('electron-updater'));
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowDowngrade = false;
+} catch (error) {
+  console.warn('BookPOS desktop auto-updater is not available in this build:', error.message);
+}
 
 protocol.registerSchemesAsPrivileged([{
   scheme: APP_SCHEME,
@@ -97,6 +108,61 @@ function createWindow() {
   return window;
 }
 
+function startDesktopUpdateChecks() {
+  if (!app.isPackaged || process.platform !== 'win32' || !autoUpdater) return;
+
+  autoUpdater.on('error', error => {
+    console.error('BookPOS update check failed:', error);
+  });
+
+  autoUpdater.on('update-available', async info => {
+    try {
+      const result = await dialog.showMessageBox(mainWindow, {
+        type: 'info',
+        title: 'BookPOS update available',
+        message: `BookPOS version ${info.version} is available.`,
+        detail: 'Download the update now? BookPOS will remain available while the update downloads.',
+        buttons: ['Download update', 'Later'],
+        defaultId: 0,
+        cancelId: 1,
+        noLink: true
+      });
+      if (result.response === 0) {
+        await autoUpdater.downloadUpdate();
+      }
+    } catch (error) {
+      console.error('BookPOS update download could not start:', error);
+    }
+  });
+
+  autoUpdater.on('update-not-available', info => {
+    console.info('BookPOS is up to date:', info?.version || app.getVersion());
+  });
+
+  autoUpdater.on('update-downloaded', async info => {
+    const result = await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'BookPOS update downloaded',
+      message: `BookPOS version ${info.version} is ready to install.`,
+      detail: 'Save your work. BookPOS will close and restart to finish the update.',
+      buttons: ['Restart and install', 'Later'],
+      defaultId: 0,
+      cancelId: 1,
+      noLink: true
+    });
+    if (result.response === 0) {
+      autoUpdater.quitAndInstall();
+    }
+  });
+
+  // A short delay lets the main window finish opening before any update dialog can appear.
+  setTimeout(() => {
+    autoUpdater.checkForUpdates().catch(error => {
+      console.warn('BookPOS could not check for desktop updates:', error.message);
+    });
+  }, 5000);
+}
+
 app.whenReady().then(() => {
   installAppProtocol();
 
@@ -111,9 +177,13 @@ app.whenReady().then(() => {
       && details.mediaTypes.includes('video') && !details.mediaTypes.includes('audio');
   });
 
-  createWindow();
+  mainWindow = createWindow();
+  startDesktopUpdateChecks();
+
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    if (BrowserWindow.getAllWindows().length === 0) {
+      mainWindow = createWindow();
+    }
   });
 });
 
