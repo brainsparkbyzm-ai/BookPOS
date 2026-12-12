@@ -41,11 +41,10 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          event.waitUntil(caches.open(CACHE).then(cache => cache.put(APP_INDEX, copy)));
-        }
-        return response;
+        if (!response.ok) return response;
+        return caches.open(CACHE)
+          .then(cache => cache.put(APP_INDEX, response.clone()))
+          .then(() => response);
       }).catch(async () => {
         return await caches.match(APP_INDEX) || await caches.match(APP_ROOT.href);
       })
@@ -55,11 +54,10 @@ self.addEventListener('fetch', event => {
 
   event.respondWith(
     caches.match(request).then(cached => cached || fetch(request).then(response => {
-      if (response.ok) {
-        const copy = response.clone();
-        event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, copy)));
-      }
-      return response;
+      if (!response.ok) return response;
+      return caches.open(CACHE)
+        .then(cache => cache.put(request, response.clone()))
+        .then(() => response);
     }))
   );
 });
