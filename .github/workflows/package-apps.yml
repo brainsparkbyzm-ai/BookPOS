@@ -82,7 +82,7 @@ jobs:
           if "android.permission.CAMERA" not in text:
               text = text.replace("<manifest", "<manifest", 1)
               first_close = text.find(">")
-              text = text[:first_close + 1] + "\\n" + permission + "\\n" + camera_feature + text[first_close + 1:]
+              text = text[:first_close + 1] + "\n" + permission + "\n" + camera_feature + text[first_close + 1:]
           manifest.write_text(text, encoding="utf-8")
           PY
       - name: Build installable debug APK
