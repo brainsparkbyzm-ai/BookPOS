@@ -1,0 +1,44 @@
+services:
+  sync:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8787
+      BOOKPOS_SYNC_FILE: /data/bookpos-cloud-snapshot.json
+      CORS_ORIGIN: ${BOOKPOS_APP_ORIGIN:?Set BOOKPOS_APP_ORIGIN in .env}
+      BOOKPOS_SYNC_TOKENS_JSON: ${BOOKPOS_SYNC_TOKENS_JSON:?Set BOOKPOS_SYNC_TOKENS_JSON in .env}
+    volumes:
+      - bookpos_sync_data:/data
+    expose:
+      - "8787"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      BOOKPOS_SYNC_DOMAIN: ${BOOKPOS_SYNC_DOMAIN:?Set BOOKPOS_SYNC_DOMAIN in .env}
+    depends_on:
+      sync:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  bookpos_sync_data:
+  caddy_data:
+  caddy_config:

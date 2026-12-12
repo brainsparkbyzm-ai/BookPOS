@@ -1,0 +1,44 @@
+BOOKPOS v1.2.7 — RECEIPT, CUSTOMER / SUPPLIER LEDGER + PURCHASE FIXES
+
+1. Install dependencies: npm install
+2. Run automated tests: npm test
+3. Create production bundle: npm run build
+4. Start local server: npm run dev
+5. Open: http://localhost:5173
+
+IMPORTANT DATA SAFETY
+- Before upgrading, export a full JSON backup in Settings > Backup & restore.
+- Continue using the same browser and origin (http://localhost:5173) to access the existing IndexedDB database.
+- Do not clear browser site data or change localhost to a LAN IP when you need to access the existing local database.
+- Customer and supplier account records, invoices, returns and ledgers are stored in IndexedDB on this browser. Keep regular backups.
+- For shared data across devices, deploy and configure the separate HTTPS sync server.
+
+NEW IN v1.2.7
+- Receipt columns are tuned for 58mm/80mm printers and can display the uploaded shop logo and all saved business profile details.
+- POS has a separate customer-name field. Named walk-ins are saved after the fifth purchase; credit/part-paid named customers are saved immediately, and earlier matching invoices are linked.
+- Supplier-linked purchases (paid, partial or credit) all post supplier bill/payment sub-ledger records. Existing purchase history is backfilled once on application startup.
+- Supplier returns beyond payable are reclassified to a dedicated Supplier Receivable asset; refund receipts reduce that receivable and cannot exceed it.
+
+NEW IN v1.2.6
+- Centered, responsive login screen.
+- POS product search and barcode controls combined into one compact row; catalogue is no longer dumped into the page before search.
+- Customer account profiles show lifetime sales, receipts, returns, current receivable, invoice history and account movements.
+- Supplier accounts show purchases, paid amounts, payables, invoice history and movements.
+- Supplier page has its own product-barcode scanner to record stock purchases; unknown barcodes can create a product and continue into receiving stock.
+- Editing a product can scan its existing barcode without falsely detecting its own barcode as a duplicate.
+- Darker readable typography, responsive account cards and mobile spacing.
+- PWA icons and Capacitor packaging starting config/docs for future Android/iOS wrappers.
+
+LAUNCH LIMITATIONS
+- Existing shop data lives in the same browser's IndexedDB; this app does not promise loss-proof storage. Maintain independent backups.
+- Local login/roles are browser-local access controls, not server-side authentication or database encryption.
+- For multiple devices, deploy the included sync service over HTTPS and configure the same Store ID on each device.
+- Android/iOS store publication requires native builds, signing, developer accounts, privacy disclosures and real device testing; this ZIP does not publish to Play Store or App Store.
+- Test the actual thermal printer model, camera, phone/tablet and restore procedure before live trading.
+
+
+RECEIPT DESIGN v1.2.7
+- Set your shop name, address, phone, email and official website in Settings > Store profile.
+- The receipt prints one QR code for the official website; the invoice number is plain text and is not encoded as a barcode.
+- Cashier and customer names are captured when the sale is created, so reprints retain the original cashier/customer.
+- Configure a public HTTPS website URL after your official domain is live. Until then, receipts show that the website QR is not configured.

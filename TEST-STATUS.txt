@@ -1,0 +1,16 @@
+BookPOS v1.2.7 automated verification status
+
+Automated tests: 148 passed, 0 failed (npm test).
+JavaScript syntax: passed for all app, module, sync-server, test and Vite configuration files.
+Production build: not verified in this isolated workspace because npm dependency installation timed out; run npm install and npm run build on the target Windows PC.
+Hardware verification: physical 58mm/80mm printer, camera on target hardware, mobile devices and production HTTPS hosting must be tested in the deployment environment.
+
+New v1.2.7 coverage:
+- POS repeat-customer auto-save and retro-link policy.
+- Store logo and profile fields on browser and ESC/POS receipts.
+- Supplier-linked purchases update payable ledgers whether paid, partial or credit.
+- Historical supplier purchase ledger backfill.
+- Supplier return credit beyond payable is classified as supplier receivable.
+- Supplier refunds received are limited to receivable balance.
+- Sales commit cleanup does not remove customer after a successful sale.
+- Customer and supplier account summaries retain return/refund activity correctly.

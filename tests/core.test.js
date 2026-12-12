@@ -1,0 +1,89 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { csv, esc, num, today, month, calculateBill, calculateRefund, hasUnreturnedItems } from '../src/modules/utils.js';
+import { validateBackup, validateSaleRecord } from '../src/modules/db.js';
+
+test('CSV exports CRLF rows and escapes quotes', () => {
+  const expected = ['"Name","Note"', '"Book","He said ""hi"""'].join('\r\n');
+  assert.equal(csv([['Name', 'Note'], ['Book', 'He said "hi"']]), expected);
+});
+
+test('CSV export neutralises spreadsheet formula injection in untrusted text', () => {
+  const output = csv([['=1+1', '  @SUM(A1:A2)', '-cmd|x', -12.5, '+text', '\t=HYPERLINK("https://bad.example")']]);
+  assert.ok(output.includes("\"'=1+1\""));
+  assert.ok(output.includes("\"'  @SUM(A1:A2)\""));
+  assert.ok(output.includes("\"'-cmd|x\""));
+  assert.ok(output.includes('"-12.5"'));
+  assert.ok(output.includes("\"'+text\""));
+  assert.ok(output.includes("'\t=HYPERLINK"));
+});
+
+test('bill and refund tax round consistently to minor currency units', () => {
+  const bill = calculateBill(20.01, 0, 5);
+  assert.equal(bill.tax, 1);
+  assert.equal(bill.total, 21.01);
+  const refund = calculateRefund(20.01, 0, 5);
+  assert.equal(refund.tax, 1);
+  assert.equal(refund.total, 21.01);
+});
+
+test('HTML escaping protects special characters', () => {
+  assert.equal(esc(`<tag a="b">&'`), '&lt;tag a=&quot;b&quot;&gt;&amp;&#39;');
+});
+
+test('numeric parsing safely handles invalid values', () => {
+  assert.equal(num('12.5'), 12.5);
+  assert.equal(num('not-a-number'), 0);
+  assert.equal(num(undefined), 0);
+});
+
+test('date helpers return local ISO date and month formats', () => {
+  assert.match(today(), /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(month(), today().slice(0, 7));
+});
+
+test('backup validator accepts a valid BookPOS backup', () => {
+  assert.equal(validateBackup({ app: 'BookPOS', schema: 2, data: { books: [{ id: 'BOOK-1' }], sales: [] } }), true);
+});
+
+test('backup validator rejects unknown stores', () => {
+  assert.throws(() => validateBackup({ schema: 2, data: { adminSecrets: [{ id: 'x' }] } }), /unknown store/i);
+});
+
+test('backup validator rejects records without IDs', () => {
+  assert.throws(() => validateBackup({ schema: 2, data: { books: [{ name: 'Missing ID' }] } }), /every record needs an ID/i);
+});
+
+test('backup validator rejects unsupported schemas and malformed payloads', () => {
+  assert.throws(() => validateBackup({ schema: 99, data: {} }), /Invalid BookPOS backup/i);
+  assert.throws(() => validateBackup({ schema: 2, data: [] }), /Invalid BookPOS backup/i);
+});
+
+
+test('bill totals clamp discounts and calculate tax on the discounted amount', () => {
+  assert.deepEqual(calculateBill(100, 10, 15), { subtotal: 100, discount: 10, taxable: 90, tax: 13.5, total: 103.5, revenue: 90 });
+  assert.equal(calculateBill(100, 150, 15).total, 0);
+});
+
+test('refund totals allocate discount before adding tax', () => {
+  assert.deepEqual(calculateRefund(50, 5, 15), { subtotal: 45, tax: 6.75, total: 51.75 });
+});
+
+
+test('partial return status remains partial until every sold unit is returned', () => {
+  assert.equal(hasUnreturnedItems([{ qty: 2, returnedQty: 1 }, { qty: 1 }]), true);
+  assert.equal(hasUnreturnedItems([{ qty: 2, returnedQty: 2 }]), false);
+});
+
+test('sale validation checks line totals, discounts, tax and cost consistency', () => {
+  const valid = { id: 'S1', items: [{ bookId: 'B1', qty: 2, price: 50, cost: 30 }], subtotal: 100, discount: 10, tax: 13.5, total: 103.5, cost: 60 };
+  assert.equal(validateSaleRecord(valid).get('B1'), 2);
+  assert.throws(() => validateSaleRecord({ ...valid, subtotal: 90 }), /subtotal does not match/i);
+  assert.throws(() => validateSaleRecord({ ...valid, total: 99 }), /total does not match/i);
+  assert.throws(() => validateSaleRecord({ ...valid, cost: 55 }), /cost does not match/i);
+});
+
+
+test('backup validator rejects duplicate record IDs that would overwrite data during restore', () => {
+  assert.throws(() => validateBackup({ schema: 3, data: { books: [{ id: 'B1', name: 'One' }, { id: 'B1', name: 'Two' }] } }), /duplicate IDs/i);
+});
