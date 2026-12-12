@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  // GitHub Pages hosts this repository under /BookPOS/; other hosts use /.
+  base: process.env.GITHUB_ACTIONS === 'true' ? '/BookPOS/' : '/',
   server: { host: '0.0.0.0' },
   build: {
     rollupOptions: {
