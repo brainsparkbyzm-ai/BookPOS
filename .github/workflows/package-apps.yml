@@ -1,0 +1,97 @@
+name: Build BookPOS Windows EXE and Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-exe:
+    name: Windows EXE
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install application dependencies
+        run: npm ci
+      - name: Install desktop packager
+        run: npm install --no-save --package-lock=false electron@latest electron-builder@26
+      - name: Run automated tests
+        run: npm test
+      - name: Build web application
+        run: npm run build
+      - name: Package Windows applications
+        run: npx electron-builder --win nsis portable --x64 --publish never
+      - name: Upload Windows EXE files
+        uses: actions/upload-artifact@v4
+        with:
+          name: BookPOS-Windows-EXE
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  android-apk:
+    name: Android APK
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android platform tools
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+      - name: Install application dependencies
+        run: npm ci
+      - name: Install Capacitor Android tooling
+        run: npm install --no-save --package-lock=false @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9
+      - name: Run automated tests
+        run: npm test
+      - name: Build web application
+        run: npm run build
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Sync web assets into Android project
+        run: npx cap sync android
+      - name: Add camera permission for barcode scanning
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text(encoding="utf-8")
+          permission = '    <uses-permission android:name="android.permission.CAMERA" />'
+          camera_feature = '    <uses-feature android:name="android.hardware.camera" android:required="false" />'
+          if "android.permission.CAMERA" not in text:
+              text = text.replace("<manifest", "<manifest", 1)
+              first_close = text.find(">")
+              text = text[:first_close + 1] + "\\n" + permission + "\\n" + camera_feature + text[first_close + 1:]
+          manifest.write_text(text, encoding="utf-8")
+          PY
+      - name: Build installable debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Publish APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BookPOS-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
