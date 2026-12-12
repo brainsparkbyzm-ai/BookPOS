@@ -27,3 +27,7 @@ src-safe-*/
 **/*qty-backup*
 **/*debug-backup*
 **/*whatsapp-backup*
+# Android signing material — never commit private keys
+*.jks
+*.keystore
+*.p12
