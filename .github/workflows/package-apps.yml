@@ -120,6 +120,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout source for release version
+        uses: actions/checkout@v4
+      - name: Read app version
+        id: app_version
+        run: echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Download Windows build
         uses: actions/download-artifact@v4
         with:
@@ -130,22 +135,30 @@ jobs:
         with:
           name: BookPOS-Android-APK
           path: downloads/android
-      - name: Prepare clearly named release files
+      - name: Prepare versioned and permanent download files
+        env:
+          VERSION: ${{ steps.app_version.outputs.value }}
         run: |
           mkdir -p release-assets
-          cp downloads/android/app-debug.apk release-assets/BookPOS-Android-v1.2.9.apk
-          cp downloads/windows/BookPOS-1.2.9-x64.exe release-assets/BookPOS-Windows-Setup-v1.2.9.exe
-          cp downloads/windows/BookPOS-1.2.9-Portable.exe release-assets/BookPOS-Windows-Portable-v1.2.9.exe
+          cp downloads/android/app-debug.apk "release-assets/BookPOS-Android-v${VERSION}.apk"
+          cp downloads/android/app-debug.apk "release-assets/BookPOS-Android.apk"
+          cp "downloads/windows/BookPOS-${VERSION}-x64.exe" "release-assets/BookPOS-Windows-Setup-v${VERSION}.exe"
+          cp "downloads/windows/BookPOS-${VERSION}-x64.exe" "release-assets/BookPOS-Windows-Setup.exe"
+          cp "downloads/windows/BookPOS-${VERSION}-Portable.exe" "release-assets/BookPOS-Windows-Portable-v${VERSION}.exe"
+          cp "downloads/windows/BookPOS-${VERSION}-Portable.exe" "release-assets/BookPOS-Windows-Portable.exe"
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.9
+          tag_name: v${{ steps.app_version.outputs.value }}
           target_commitish: ${{ github.sha }}
-          name: BookPOS v1.2.9
+          name: BookPOS v${{ steps.app_version.outputs.value }}
           generate_release_notes: true
           files: |
-            release-assets/BookPOS-Android-v1.2.9.apk
-            release-assets/BookPOS-Windows-Setup-v1.2.9.exe
-            release-assets/BookPOS-Windows-Portable-v1.2.9.exe
+            release-assets/BookPOS-Android-v${{ steps.app_version.outputs.value }}.apk
+            release-assets/BookPOS-Android.apk
+            release-assets/BookPOS-Windows-Setup-v${{ steps.app_version.outputs.value }}.exe
+            release-assets/BookPOS-Windows-Setup.exe
+            release-assets/BookPOS-Windows-Portable-v${{ steps.app_version.outputs.value }}.exe
+            release-assets/BookPOS-Windows-Portable.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
