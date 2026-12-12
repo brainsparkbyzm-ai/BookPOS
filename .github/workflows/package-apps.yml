@@ -127,6 +127,7 @@ jobs:
           VERSION="$(node -p "require('./package.json').version")"
           VERSION_CODE="$(node -e "const [a,b,c]=require('./package.json').version.split('.').map(Number); const n=a*1000000+b*1000+c; if(!Number.isSafeInteger(n)||n<1||n>2100000000) process.exit(1); console.log(n)")"
           mkdir -p android-dist
+          BOOKPOS_ANDROID_KEYSTORE_PATH=""
           if [[ -n "$BOOKPOS_ANDROID_KEYSTORE_BASE64" && -n "$BOOKPOS_ANDROID_STORE_PASSWORD" && -n "$BOOKPOS_ANDROID_KEY_ALIAS" && -n "$BOOKPOS_ANDROID_KEY_PASSWORD" ]]; then
             printf '%s' "$BOOKPOS_ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/bookpos-release-key.jks
             chmod 600 android/app/bookpos-release-key.jks
