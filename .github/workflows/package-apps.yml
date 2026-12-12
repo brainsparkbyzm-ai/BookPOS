@@ -38,6 +38,14 @@ jobs:
           cache: npm
       - name: Install application dependencies
         run: npm ci
+      - name: Set unique version for this release
+        shell: pwsh
+        run: |
+          $base = node -p "require('./package.json').version"
+          $parts = $base.Split('.')
+          $patch = [Math]::Max(([int]$parts[2] + 1), [int]$env:GITHUB_RUN_NUMBER)
+          $releaseVersion = "$($parts[0]).$($parts[1]).$patch"
+          npm version $releaseVersion --no-git-tag-version
       - name: Install desktop updater and packager
         run: |
           npm install --save-exact --package-lock=false electron-updater@6.8.12
@@ -86,6 +94,14 @@ jobs:
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Install application dependencies
         run: npm ci
+      - name: Set unique version for this release
+        shell: bash
+        run: |
+          BASE_VERSION="$(node -p "require('./package.json').version")"
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$BASE_VERSION"
+          NEXT_PATCH="$GITHUB_RUN_NUMBER"
+          if [ "$NEXT_PATCH" -le "$PATCH" ]; then NEXT_PATCH=$((PATCH + 1)); fi
+          npm version "$MAJOR.$MINOR.$NEXT_PATCH" --no-git-tag-version
       - name: Install Capacitor Android tooling
         run: npm install --no-save --package-lock=false @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
       - name: Run automated tests (non-blocking; retain test results)
@@ -256,7 +272,13 @@ jobs:
         uses: actions/checkout@v4
       - name: Read app version
         id: app_version
-        run: echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+        shell: bash
+        run: |
+          BASE_VERSION="$(node -p "require('./package.json').version")"
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$BASE_VERSION"
+          NEXT_PATCH="$GITHUB_RUN_NUMBER"
+          if [ "$NEXT_PATCH" -le "$PATCH" ]; then NEXT_PATCH=$((PATCH + 1)); fi
+          echo "value=$MAJOR.$MINOR.$NEXT_PATCH" >> "$GITHUB_OUTPUT"
       - name: Download Windows build
         uses: actions/download-artifact@v4
         with:
