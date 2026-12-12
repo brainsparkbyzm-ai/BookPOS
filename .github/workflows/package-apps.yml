@@ -118,10 +118,10 @@ jobs:
         id: android_build
         shell: bash
         env:
-          BOOKPOS_ANDROID_KEYSTORE_BASE64: \${{ secrets.BOOKPOS_ANDROID_KEYSTORE_BASE64 }}
-          BOOKPOS_ANDROID_STORE_PASSWORD: \${{ secrets.BOOKPOS_ANDROID_STORE_PASSWORD }}
-          BOOKPOS_ANDROID_KEY_ALIAS: \${{ secrets.BOOKPOS_ANDROID_KEY_ALIAS }}
-          BOOKPOS_ANDROID_KEY_PASSWORD: \${{ secrets.BOOKPOS_ANDROID_KEY_PASSWORD }}
+          BOOKPOS_ANDROID_KEYSTORE_BASE64: ${{ secrets.BOOKPOS_ANDROID_KEYSTORE_BASE64 }}
+          BOOKPOS_ANDROID_STORE_PASSWORD: ${{ secrets.BOOKPOS_ANDROID_STORE_PASSWORD }}
+          BOOKPOS_ANDROID_KEY_ALIAS: ${{ secrets.BOOKPOS_ANDROID_KEY_ALIAS }}
+          BOOKPOS_ANDROID_KEY_PASSWORD: ${{ secrets.BOOKPOS_ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./package.json').version")"
