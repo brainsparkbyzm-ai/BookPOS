@@ -80,15 +80,15 @@
           <span class="platform" aria-hidden="true">▣</span>
           <h2>Android APK</h2>
           <p>Install BookPOS on a compatible Android phone or tablet.</p>
-          <a class="download" href="https://github.com/brainsparkbyzm-ai/BookPOS/releases/latest/download/BookPOS-Android.apk" rel="nofollow">Download Android APK</a>
-          <p class="note">Android may ask you to allow installs from the browser that downloaded the APK. Confirm only when you trust this official BookPOS download.</p>
+          <a class="download" id="androidDownload" href="https://github.com/brainsparkbyzm-ai/BookPOS/releases/latest/download/BookPOS-Android.apk" rel="nofollow">Download Android APK</a>
+          <p class="note">This initial APK is a preview build. Wait for the persistent production signing key before using it for live store records; moving from the preview build to the signed release may require reinstalling the app. Android may ask you to allow installs from the browser that downloaded the APK.</p>
         </article>
         <article class="card">
           <span class="platform" aria-hidden="true">▤</span>
           <h2>Windows desktop</h2>
           <p>Install the full desktop application on a Windows 10 or 11 PC.</p>
-          <a class="download" href="https://github.com/brainsparkbyzm-ai/BookPOS/releases/latest/download/BookPOS-Windows-Setup.exe" rel="nofollow">Download Windows Setup</a>
-          <a class="download secondary" href="https://github.com/brainsparkbyzm-ai/BookPOS/releases/latest/download/BookPOS-Windows-Portable.exe" rel="nofollow">Download Portable Version</a>
+          <a class="download" id="windowsSetupDownload" href="https://github.com/brainsparkbyzm-ai/BookPOS/releases/latest/download/BookPOS-Windows-Setup.exe" rel="nofollow">Download Windows Setup</a>
+          <a class="download secondary" id="windowsPortableDownload" href="https://github.com/brainsparkbyzm-ai/BookPOS/releases/latest/download/BookPOS-Windows-Portable.exe" rel="nofollow">Download Portable Version</a>
         </article>
       </section>
       <section class="features" aria-label="BookPOS features">
@@ -99,7 +99,8 @@
       <section class="how">
         <h2>Updates and your store data</h2>
         <p><strong>Web app:</strong> the installed Chrome version receives website updates when it reconnects online.</p>
-        <p><strong>Android and Windows:</strong> BookPOS checks for published app releases and offers the current download. Android requires the user to approve an APK update; an update must be signed with the same app signing identity as the installed version.</p>
+        <p><strong>Android:</strong> the app checks for a newer release when it opens and shows an update link. Android requires the user to approve the APK installation, and each update must use the same app signing identity as the installed version. A persistent production signing key is being set up before the public Android launch.</p>
+        <p><strong>Windows:</strong> download the newest Setup file from this page when a new release is published. Built-in Windows auto-install is not enabled yet.</p>
         <p><strong>Your records:</strong> app updates do not erase or automatically sync shop data. Keep regular backups. Each device stores its own records unless BookPOS Cloud Sync is configured.</p>
       </section>
     </main>
@@ -108,7 +109,16 @@
   <script>
     fetch('https://api.github.com/repos/brainsparkbyzm-ai/BookPOS/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
       .then(response=>{if(!response.ok)throw new Error('Release lookup unavailable');return response.json();})
-      .then(release=>{const version=document.getElementById('releaseVersion');if(version&&release.tag_name)version.textContent=release.tag_name;})
+      .then(release=>{
+        const version=document.getElementById('releaseVersion');
+        if(version&&release.tag_name)version.textContent=release.tag_name;
+        const assets=release.assets||[];
+        const setDownload=(id,names)=>{const asset=assets.find(item=>names.includes(item.name));const link=document.getElementById(id);if(asset&&link)link.href=asset.browser_download_url;};
+        const tag=(release.tag_name||'').replace(/^v/i,'');
+        setDownload('androidDownload',['BookPOS-Android.apk','BookPOS-Android-v'+tag+'.apk']);
+        setDownload('windowsSetupDownload',['BookPOS-Windows-Setup.exe','BookPOS-Windows-Setup-v'+tag+'.exe']);
+        setDownload('windowsPortableDownload',['BookPOS-Windows-Portable.exe','BookPOS-Windows-Portable-v'+tag+'.exe']);
+      })
       .catch(()=>{});
   </script>
 </body>
