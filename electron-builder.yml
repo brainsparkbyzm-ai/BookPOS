@@ -1,0 +1,26 @@
+appId: com.bookpos.store
+productName: BookPOS
+directories:
+  output: release
+files:
+  - dist/**
+  - electron/**
+  - package.json
+extraMetadata:
+  main: electron/main.cjs
+  version: 1.2.8
+asar: true
+npmRebuild: false
+nodeGypRebuild: false
+win:
+  target:
+    - nsis
+    - portable
+  artifactName: BookPOS-${version}-${arch}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+portable:
+  artifactName: BookPOS-${version}-Portable.${ext}
