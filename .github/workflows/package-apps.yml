@@ -133,7 +133,7 @@ jobs:
             chmod 600 android/app/bookpos-release-key.jks
             export BOOKPOS_ANDROID_KEYSTORE_PATH="$GITHUB_WORKSPACE/android/app/bookpos-release-key.jks"
           else
-            unset BOOKPOS_ANDROID_KEYSTORE_PATH || true
+            BOOKPOS_ANDROID_KEYSTORE_PATH=""
           fi
           export BOOKPOS_ANDROID_VERSION="$VERSION"
           export BOOKPOS_ANDROID_VERSION_CODE="$VERSION_CODE"
