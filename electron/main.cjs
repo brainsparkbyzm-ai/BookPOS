@@ -109,7 +109,7 @@ function createWindow() {
 }
 
 function startDesktopUpdateChecks() {
-  if (!app.isPackaged || process.platform !== 'win32' || !autoUpdater) return;
+  if (!app.isPackaged || process.platform !== 'win32' || process.env.PORTABLE_EXECUTABLE_FILE || !autoUpdater) return;
 
   autoUpdater.on('error', error => {
     console.error('BookPOS update check failed:', error);
