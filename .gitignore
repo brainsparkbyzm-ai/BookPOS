@@ -20,3 +20,10 @@ bookpos-BOOKPOS_MAIN.json
 !*.env.example
 node_modules/
 dist/
+BookPOS-Hamburger-Safety-*/
+BookPOS-Inventory-Order-Fix-*/
+RECOVERY-SAFETY-*/
+src-safe-*/
+**/*qty-backup*
+**/*debug-backup*
+**/*whatsapp-backup*
