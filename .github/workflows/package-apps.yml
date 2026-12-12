@@ -94,7 +94,12 @@ jobs:
           camera_feature = '    <uses-feature android:name="android.hardware.camera" android:required="false" />'
           if "android.permission.CAMERA" not in text:
               text = text.replace("<manifest", "<manifest", 1)
-              first_close = text.find(">")
+              manifest_start = text.find("<manifest")
+              if manifest_start < 0:
+                  raise SystemExit("AndroidManifest.xml is missing the <manifest> root element")
+              first_close = text.find(">", manifest_start)
+              if first_close < 0:
+                  raise SystemExit("AndroidManifest.xml has an incomplete <manifest> root element")
               text = text[:first_close + 1] + "\n" + permission + "\n" + camera_feature + text[first_close + 1:]
           manifest.write_text(text, encoding="utf-8")
           PY
