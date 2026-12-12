@@ -147,19 +147,19 @@ jobs:
           version_code = os.environ["BOOKPOS_ANDROID_VERSION_CODE"]
 
           text, code_count = re.subn(
-              r"(?m)^(\\s*versionCode\\s*(?:=\\s*)?)\\d+",
+              r"(?m)^(\s*versionCode\s*(?:=\s*)?)\d+",
               lambda match: match.group(1) + version_code,
               text,
               count=1,
           )
           text, name_count = re.subn(
-              r"(?m)^(\\s*versionName\\s*(?:=\\s*)?)[\\'\"][^\\'\"]*[\\'\"]",
+              r"""(?m)^(\s*versionName\s*(?:=\s*)?)['"][^'"]*['"]""",
               lambda match: match.group(1) + '"' + version + '"',
               text,
               count=1,
           )
           if code_count != 1 or name_count != 1:
-              raise SystemExit("Could not set Android versionCode/versionName in app/build.gradle")
+              r"(?m)^(\s*versionCode\s*(?:=\s*)?)\d+",
 
           if os.environ.get("BOOKPOS_ANDROID_KEYSTORE_PATH"):
               signing = """
@@ -179,13 +179,13 @@ jobs:
                   text = text.replace("    buildTypes {", signing + "    buildTypes {", 1)
 
               build_types = text.find("    buildTypes {")
-              release = text.find("        release {", build_types)
+                      "        release {\n            signingConfig signingConfigs.release",
               if build_types < 0 or release < 0:
                   raise SystemExit("Android Gradle file has no release build type")
               if "signingConfig signingConfigs.release" not in text[release:release + 400]:
                   text = text[:release] + text[release:].replace(
-                      "        release {",
-                      "        release {\\n            signingConfig signingConfigs.release",
+                      "        release {\n            signingConfig signingConfigs.release",
+                      "        release {\n            signingConfig signingConfigs.release",
                       1,
                   )
 
