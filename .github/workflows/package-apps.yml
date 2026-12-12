@@ -118,10 +118,10 @@ jobs:
         id: android_build
         shell: bash
         env:
-          BOOKPOS_ANDROID_KEYSTORE_BASE64: ${{ secrets.BOOKPOS_ANDROID_KEYSTORE_BASE64 }}
-          BOOKPOS_ANDROID_STORE_PASSWORD: ${{ secrets.BOOKPOS_ANDROID_STORE_PASSWORD }}
-          BOOKPOS_ANDROID_KEY_ALIAS: ${{ secrets.BOOKPOS_ANDROID_KEY_ALIAS }}
-          BOOKPOS_ANDROID_KEY_PASSWORD: ${{ secrets.BOOKPOS_ANDROID_KEY_PASSWORD }}
+          BOOKPOS_ANDROID_KEYSTORE_BASE64: \${{ secrets.BOOKPOS_ANDROID_KEYSTORE_BASE64 }}
+          BOOKPOS_ANDROID_STORE_PASSWORD: \${{ secrets.BOOKPOS_ANDROID_STORE_PASSWORD }}
+          BOOKPOS_ANDROID_KEY_ALIAS: \${{ secrets.BOOKPOS_ANDROID_KEY_ALIAS }}
+          BOOKPOS_ANDROID_KEY_PASSWORD: \${{ secrets.BOOKPOS_ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./package.json').version")"
@@ -147,7 +147,7 @@ jobs:
           version_code = os.environ["BOOKPOS_ANDROID_VERSION_CODE"]
 
           text, code_count = re.subn(
-              r"(?m)^(\s*versionCode\s*(?:=\s*)?)\d+",
+              r'(?m)^(\s*versionCode\s*(?:=\s*)?)\d+',
               lambda match: match.group(1) + version_code,
               text,
               count=1,
@@ -159,7 +159,7 @@ jobs:
               count=1,
           )
           if code_count != 1 or name_count != 1:
-              r"(?m)^(\s*versionCode\s*(?:=\s*)?)\d+",
+              raise SystemExit("Could not set Android versionCode/versionName in app/build.gradle")
 
           if os.environ.get("BOOKPOS_ANDROID_KEYSTORE_PATH"):
               signing = """
@@ -179,12 +179,12 @@ jobs:
                   text = text.replace("    buildTypes {", signing + "    buildTypes {", 1)
 
               build_types = text.find("    buildTypes {")
-                      "        release {\n            signingConfig signingConfigs.release",
+              release = text.find("        release {", build_types)
               if build_types < 0 or release < 0:
                   raise SystemExit("Android Gradle file has no release build type")
               if "signingConfig signingConfigs.release" not in text[release:release + 400]:
                   text = text[:release] + text[release:].replace(
-                      "        release {\n            signingConfig signingConfigs.release",
+                      "        release {",
                       "        release {\n            signingConfig signingConfigs.release",
                       1,
                   )
