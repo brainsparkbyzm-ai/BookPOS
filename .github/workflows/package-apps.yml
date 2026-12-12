@@ -111,7 +111,7 @@ jobs:
                   continue
               text = path.read_text(encoding="utf-8")
               if mirror not in text and "mavenCentral()" in text:
-                  text = text.replace("mavenCentral()", mirror + "\\n    mavenCentral()")
+                  text = text.replace("mavenCentral()", mirror + "\n    mavenCentral()")
                   path.write_text(text, encoding="utf-8")
           PY
       - name: Add camera permission for barcode scanning
@@ -211,7 +211,6 @@ jobs:
 
           path.write_text(text, encoding="utf-8")
           PY
-          if [[ -n "$BOOKPOS_ANDROID_KEYSTORE_PATH" ]]; then
           run_gradle_build() {
             local attempt=1
             while [ "$attempt" -le 3 ]; do
@@ -225,6 +224,7 @@ jobs:
               attempt=$((attempt + 1))
             done
           }
+          if [[ -n "$BOOKPOS_ANDROID_KEYSTORE_PATH" ]]; then
             run_gradle_build assembleRelease bundleRelease
             cp android/app/build/outputs/apk/release/app-release.apk "android-dist/BookPOS-Android.apk"
             cp android/app/build/outputs/bundle/release/app-release.aab "android-dist/BookPOS-Android-PlayStore.aab"
