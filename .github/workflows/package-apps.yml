@@ -93,7 +93,6 @@ jobs:
           permission = '    <uses-permission android:name="android.permission.CAMERA" />'
           camera_feature = '    <uses-feature android:name="android.hardware.camera" android:required="false" />'
           if "android.permission.CAMERA" not in text:
-              text = text.replace("<manifest", "<manifest", 1)
               manifest_start = text.find("<manifest")
               if manifest_start < 0:
                   raise SystemExit("AndroidManifest.xml is missing the <manifest> root element")
@@ -113,3 +112,40 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+  publish-release:
+    name: Publish direct download links
+    needs: [windows-exe, android-apk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: BookPOS-Windows-EXE
+          path: downloads/windows
+      - name: Download Android build
+        uses: actions/download-artifact@v4
+        with:
+          name: BookPOS-Android-APK
+          path: downloads/android
+      - name: Prepare clearly named release files
+        run: |
+          mkdir -p release-assets
+          cp downloads/android/app-debug.apk release-assets/BookPOS-Android-v1.2.9.apk
+          cp downloads/windows/BookPOS-1.2.9-x64.exe release-assets/BookPOS-Windows-Setup-v1.2.9.exe
+          cp downloads/windows/BookPOS-1.2.9-Portable.exe release-assets/BookPOS-Windows-Portable-v1.2.9.exe
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.2.9
+          target_commitish: ${{ github.sha }}
+          name: BookPOS v1.2.9
+          generate_release_notes: true
+          files: |
+            release-assets/BookPOS-Android-v1.2.9.apk
+            release-assets/BookPOS-Windows-Setup-v1.2.9.exe
+            release-assets/BookPOS-Windows-Portable-v1.2.9.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
