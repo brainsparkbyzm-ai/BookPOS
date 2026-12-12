@@ -77,6 +77,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
       - name: Install Android platform tools
@@ -95,6 +96,24 @@ jobs:
         run: npx cap add android
       - name: Sync web assets into Android project
         run: npx cap sync android
+      - name: Configure Google-hosted Maven Central fallback
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          mirror = "    maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
+          for path in [
+              Path("android/settings.gradle"),
+              Path("android/build.gradle"),
+              Path("android/app/build.gradle"),
+          ]:
+              if not path.exists():
+                  continue
+              text = path.read_text(encoding="utf-8")
+              if mirror not in text and "mavenCentral()" in text:
+                  text = text.replace("mavenCentral()", mirror + "\\n    mavenCentral()")
+                  path.write_text(text, encoding="utf-8")
+          PY
       - name: Add camera permission for barcode scanning
         shell: bash
         run: |
@@ -193,13 +212,26 @@ jobs:
           path.write_text(text, encoding="utf-8")
           PY
           if [[ -n "$BOOKPOS_ANDROID_KEYSTORE_PATH" ]]; then
-            (cd android && ./gradlew --no-daemon assembleRelease bundleRelease)
+          run_gradle_build() {
+            local attempt=1
+            while [ "$attempt" -le 3 ]; do
+              if (cd android && ./gradlew --no-daemon "$@"); then
+                return 0
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                return 1
+              fi
+              sleep $((attempt * 20))
+              attempt=$((attempt + 1))
+            done
+          }
+            run_gradle_build assembleRelease bundleRelease
             cp android/app/build/outputs/apk/release/app-release.apk "android-dist/BookPOS-Android.apk"
             cp android/app/build/outputs/bundle/release/app-release.aab "android-dist/BookPOS-Android-PlayStore.aab"
             echo "mode=signed-release" >> "$GITHUB_OUTPUT"
             echo "Signed Android release APK and Play Store AAB created."
           else
-            (cd android && ./gradlew --no-daemon assembleDebug)
+            run_gradle_build assembleDebug
             cp android/app/build/outputs/apk/debug/app-debug.apk "android-dist/BookPOS-Android.apk"
             echo "mode=preview-debug" >> "$GITHUB_OUTPUT"
             echo "Signing secrets are not configured. This is a preview APK; it is not update-stable."
