@@ -78,6 +78,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
+          cache-dependency-path: package-lock.json
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
       - name: Install Android platform tools
