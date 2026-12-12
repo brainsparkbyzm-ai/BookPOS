@@ -64,6 +64,21 @@ function createWindow() {
 
   window.once('ready-to-show', () => window.show());
   window.webContents.setWindowOpenHandler(({ url }) => {
+    // The receipt workflow opens an about:blank window synchronously from the checkout click.
+    if (url === 'about:blank') {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          autoHideMenuBar: true,
+          webPreferences: {
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: true,
+            webSecurity: true
+          }
+        }
+      };
+    }
     if (url.startsWith('https://') || url.startsWith('http://')) {
       void shell.openExternal(url);
     }
