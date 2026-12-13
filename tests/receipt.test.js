@@ -203,6 +203,22 @@ test('receipt website accepts HTTPS domains and rejects insecure public and cred
   assert.throws(() => normalizeReceiptWebsite('https://user:pass@books.example.com'), /without embedded credentials/);
 });
 
+test('thermal receipt strips control bytes from untrusted product, payment and date fields', () => {
+  const hostileSale = {
+    ...exampleSale,
+    date: '2026-12-13\\x1dV\\x00',
+    time: '10:30\\x1b@',
+    paymentMethod: 'Cash\\x1b@',
+    items: [{ name: 'Novel\\x1b@\\x1dV\\u0000Series', qty: 1, price: 10 }]
+  };
+  const output = new TextDecoder().decode(formatThermalReceipt(hostileSale, { currency: 'PKR', receiptWidth: 58 }));
+  assert.match(output, /Novel @ V Series/);
+  assert.match(output, /Date: 2026-12-13 V/);
+  assert.match(output, /Time: 10:30 @/);
+  assert.doesNotMatch(output, /Novel\\x1b@/);
+  assert.doesNotMatch(output, /Cash\\x1b@/);
+});
+
 test('58mm and 80mm ESC/POS headings fit their configured printer columns', () => {
   for (const [width, expectedColumns] of [[58,32],[80,48]]) {
     const bytes = formatThermalReceipt(exampleSale, { shopName: 'Test Store', currency: 'PKR', receiptWidth: width });
