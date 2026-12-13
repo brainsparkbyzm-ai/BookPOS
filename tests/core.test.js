@@ -18,13 +18,14 @@ test('CSV export neutralises spreadsheet formula injection in untrusted text', (
   assert.ok(output.includes("'\t=HYPERLINK"));
 });
 
-test('bill and refund tax round consistently to minor currency units', () => {
+test('tax-inclusive bill and refund amounts extract tax into minor currency units', () => {
   const bill = calculateBill(20.01, 0, 5);
-  assert.equal(bill.tax, 1);
-  assert.equal(bill.total, 21.01);
+  assert.equal(bill.tax, 0.95);
+  assert.equal(bill.taxable, 19.06);
+  assert.equal(bill.total, 20.01);
+
   const refund = calculateRefund(20.01, 0, 5);
-  assert.equal(refund.tax, 1);
-  assert.equal(refund.total, 21.01);
+  assert.deepEqual(refund, { subtotal: 19.06, tax: 0.95, total: 20.01 });
 });
 
 test('HTML escaping protects special characters', () => {
@@ -60,13 +61,16 @@ test('backup validator rejects unsupported schemas and malformed payloads', () =
 });
 
 
-test('bill totals clamp discounts and calculate tax on the discounted amount', () => {
-  assert.deepEqual(calculateBill(100, 10, 15), { subtotal: 100, discount: 10, taxable: 90, tax: 13.5, total: 103.5, revenue: 90 });
+test('tax-inclusive bill clamps discounts and extracts tax after the discount', () => {
+  assert.deepEqual(calculateBill(100, 10, 15), {
+    subtotal: 100, discount: 10, netSubtotal: 86.96, netDiscount: 8.7,
+    taxable: 78.26, tax: 11.74, total: 90, revenue: 78.26, rate: 15
+  });
   assert.equal(calculateBill(100, 150, 15).total, 0);
 });
 
-test('refund totals allocate discount before adding tax', () => {
-  assert.deepEqual(calculateRefund(50, 5, 15), { subtotal: 45, tax: 6.75, total: 51.75 });
+test('tax-inclusive refunds return the discounted gross amount and split out tax', () => {
+  assert.deepEqual(calculateRefund(50, 5, 15), { subtotal: 39.13, tax: 5.87, total: 45 });
 });
 
 
