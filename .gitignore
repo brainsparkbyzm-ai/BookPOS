@@ -31,3 +31,16 @@ src-safe-*/
 *.jks
 *.keystore
 *.p12
+# Native build outputs and local signing configuration
+android/**/build/
+android/.gradle/
+release/
+android-dist/
+local.properties
+keystore.properties
+key.properties
+*.pfx
+*.mobileprovision
+*.private.pem
+*.key
+
