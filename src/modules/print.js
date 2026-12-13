@@ -1,6 +1,6 @@
 import JsBarcode from 'jsbarcode';
 import QRCode from 'qrcode';
-import { money, esc } from './utils.js';
+import { esc } from './utils.js';
 
 /** Accept a canonical HTTPS website URL; allow HTTP only for localhost testing. */
 export function normalizeReceiptWebsite(value = '') {
