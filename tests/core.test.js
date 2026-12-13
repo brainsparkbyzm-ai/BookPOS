@@ -110,7 +110,10 @@ test('sale validation rejects inconsistent tender, change and outstanding balanc
   assert.throws(() => validateSaleRecord({ ...sale, amountTendered: 39 }), /cash tendered cannot be less/i);
   assert.throws(() => validateSaleRecord({ ...sale, changeDue: 9 }), /change due does not match/i);
   assert.throws(() => validateSaleRecord({ ...sale, balanceDue: 60 }), /balance due does not match/i);
-  assert.throws(() => validateSaleRecord({ ...sale, amountPaid: 104 }), /invalid amount paid/i);
+  assert.throws(() => validateSaleRecord({ ...sale, amountPaid: 104 }), /between zero and the transaction total/i);
+  assert.throws(() => validateSaleRecord({ ...sale, paymentStatus: 'paid', amountPaid: 40 }), /paid transaction must be paid in full/i);
+  assert.throws(() => validateSaleRecord({ ...sale, paymentStatus: 'credit', amountPaid: 1 }), /credit transaction cannot include a payment/i);
+  assert.throws(() => validateSaleRecord({ ...sale, amountPaid: 0 }), /part-payment must be greater than zero/i);
 });
 
 test('legacy sales without cash settlement fields remain valid', () => {
