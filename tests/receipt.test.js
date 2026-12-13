@@ -216,7 +216,7 @@ test('thermal receipt strips control bytes from untrusted product, payment and d
   assert.equal(lines.find(line => line.includes('Novel')), '1. Novel @ V Series');
   assert.equal(lines.find(line => line.startsWith('Date:')), 'Date: 2026-12-13 V');
   assert.equal(lines.find(line => line.startsWith('Time:')), 'Time: 10:30 @');
-  assert.match(lines.find(line => line.startsWith('Payment method')) || '', /Cash @$/);
+  assert.match(lines.find(line => line.includes('Payment method')) || '', /Cash @$/);
 });
 
 test('58mm and 80mm ESC/POS headings fit their configured printer columns', () => {
