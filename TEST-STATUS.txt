@@ -1,8 +1,9 @@
 BookPOS v1.2.44 automated verification status
 
-Latest automated tests: 195 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
+Latest automated tests: 196 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
 Production web build: passed (npm run build).
 Published GitHub Pages app: https://brainsparkbyzm-ai.github.io/BookPOS/ (deployment workflow completed successfully from main).
+Official downloads page: https://brainsparkbyzm-ai.github.io/BookPOS/download.html (latest Windows Release and separate Android signing/preview availability).
 Dependency audit: passed; npm audit reports 0 vulnerabilities.
 Real-browser responsive regression: passed in Chromium against the production preview.
 
