@@ -17,6 +17,11 @@ on:
       - 'package-lock.json'
       - 'vite.config.js'
       - 'electron-builder.yml'
+      - 'playwright.config.js'
+      - 'e2e/**'
+      - 'SECURITY-HARDENING.md'
+      - 'manifest.webmanifest'
+      - 'vercel.json'
       - '.github/workflows/verify-app-packaging.yml'
   workflow_dispatch:
 
