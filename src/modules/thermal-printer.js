@@ -47,8 +47,9 @@ async function send(bytes) {
 }
 
 const moneyText = (value, currency) => `${currency || ''} ${Number(value || 0).toFixed(2)}`.trim();
+const safePrinterText = value => String(value ?? '').replace(/[\u0000-\u001F\u007F-\u009F]/g, ' ').replace(/\s+/g, ' ').trim();
 function wrapText(value, width) {
-  const words = String(value ?? '').trim().split(/\s+/).filter(Boolean);
+  const words = safePrinterText(value).split(/\s+/).filter(Boolean);
   const lines = [];
   let line = '';
   for (const word of words) {
@@ -85,7 +86,7 @@ export function escPosQrCommands(value) {
 }
 
 function line(left, right, width = 32) {
-  const a = String(left), b = String(right);
+  const a = safePrinterText(left), b = safePrinterText(right);
   const rightText = b.length >= width - 4 ? b.slice(-Math.max(4, width - 5)) : b;
   const maxLeft = Math.max(4, width - rightText.length - 1);
   return `${a.length > maxLeft ? a.slice(0, maxLeft) : a.padEnd(maxLeft)} ${rightText}\n`;
@@ -113,8 +114,8 @@ export function formatThermalReceipt(sale, settings = {}) {
   text += '\n\x1ba\x00';
   text += '-'.repeat(columns) + '\n';
 for (const part of wrapText(`Invoice: ${sale.invoice || sale.id || ''}`, columns)) text += `\x1bE\x01${part}\x1bE\x00\n`;
-text += `Date: ${sale.date || ''}\n`;
-text += `Time: ${sale.time || ''}\n`;
+for (const part of wrapText(`Date: ${sale.date || ''}`, columns)) text += `${part}\n`;
+  for (const part of wrapText(`Time: ${sale.time || ''}`, columns)) text += `${part}\n`;
   for (const part of wrapText(`Cashier: ${cashier}`, columns)) text += `${part}\n`;
   for (const part of wrapText(`Customer: ${customer}`, columns)) text += `${part}\n`;
   text += '-'.repeat(columns) + '\n';
