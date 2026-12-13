@@ -1,10 +1,16 @@
-BOOKPOS v1.2.7 — RECEIPT, CUSTOMER / SUPPLIER LEDGER + PURCHASE FIXES
+BOOKPOS v1.2.9 — SECURE BACKUPS, RECEIPT, LEDGER + APP PACKAGING
 
 1. Install dependencies: npm install
 2. Run automated tests: npm test
 3. Create production bundle: npm run build
 4. Start local server: npm run dev
 5. Open: http://localhost:5173
+
+ENCRYPTED BACKUPS
+- In Settings > Backup & restore, choose Download encrypted backup and set a password of at least 12 characters.
+- Encrypted backups use AES-256-GCM with PBKDF2-SHA256 key derivation and a new random salt/nonce for every export.
+- Restore detects encrypted files and asks for the password; plain JSON backups from older BookPOS versions remain supported.
+- BookPOS does not store or recover backup passwords. Keep a secure offline copy of the password separately from the archive.
 
 IMPORTANT DATA SAFETY
 - Before upgrading, export a full JSON backup in Settings > Backup & restore.
