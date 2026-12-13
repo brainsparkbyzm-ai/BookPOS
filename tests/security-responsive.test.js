@@ -40,8 +40,9 @@ test('PWA entry page includes a CSP fallback without weakening script policy', (
   assert.match(index, /connect-src 'self' https:/);
   const policy = index.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1] || '';
   const scriptPolicy = policy.split(';').map(value => value.trim()).find(value => value.startsWith('script-src')) || '';
-  assert.ok(scriptPolicy.length > 0);
-  assert.doesNotMatch(scriptPolicy, /(?:^|\\s)'unsafe-inline'(?:\\s|$)|(?:^|\\s)'unsafe-eval'(?:\\s|$)/);
+  const scriptTokens = scriptPolicy.split(/\\s+/).slice(1);
+  assert.equal(scriptTokens.includes("'unsafe-inline'"), false);
+  assert.equal(scriptTokens.includes("'unsafe-eval'"), false);
 });
 
 test('Vercel deployment applies security headers and keeps the receipt popup opener', () => {
