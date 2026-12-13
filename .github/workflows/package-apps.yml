@@ -46,6 +46,8 @@ jobs:
           $patch = [Math]::Max(([int]$parts[2] + 1), [int]$env:GITHUB_RUN_NUMBER)
           $releaseVersion = "$($parts[0]).$($parts[1]).$patch"
           npm version $releaseVersion --no-git-tag-version
+      - name: Synchronize release version in HTML and offline cache
+        run: node scripts/set-release-version.mjs
       - name: Install desktop updater and packager
         run: |
           npm install --save-exact --package-lock=false electron-updater@6.8.12
@@ -102,6 +104,8 @@ jobs:
           NEXT_PATCH="$GITHUB_RUN_NUMBER"
           if [ "$NEXT_PATCH" -le "$PATCH" ]; then NEXT_PATCH=$((PATCH + 1)); fi
           npm version "$MAJOR.$MINOR.$NEXT_PATCH" --no-git-tag-version
+      - name: Synchronize release version in HTML and offline cache
+        run: node scripts/set-release-version.mjs
       - name: Install Capacitor Android tooling
         run: npm install --no-save --package-lock=false @capacitor/core@9.2.0 @capacitor/cli@9.2.0 @capacitor/android@9.2.0
       - name: Run automated tests
