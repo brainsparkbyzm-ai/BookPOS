@@ -30,16 +30,16 @@ test('GitHub Pages tests run before the workflow rotates the service-worker cach
 test('official downloads page keeps Windows release and Android preview/signing status separate', () => {
   const page = read('public/download.html');
   const script = read('public/download.js');
-  assert.match(page, /script src="\\.\\/download\\.js" defer/);
-  assert.match(page, /debug-signed/);
-  assert.match(page, /signing setup guide/);
-  assert.match(page, /BookPOS-Windows-Setup/);
-  assert.match(page, /BookPOS-Windows-Portable/);
-  assert.match(script, /releases\\?per_page=20/);
-  assert.match(script, /actions\\/workflows\\/package-apps\\.yml/);
-  assert.match(script, /data\\.signed/);
+  assert.ok(page.includes('<script src="./download.js" defer></script>'));
+  assert.ok(page.toLowerCase().includes('debug-signed'));
+  assert.ok(page.includes('Android signing setup guide'));
+  assert.ok(page.includes('BookPOS-Windows-Setup.exe'));
+  assert.ok(page.includes('BookPOS-Windows-Portable.exe'));
+  assert.ok(script.includes('releases?per_page=20'));
+  assert.ok(script.includes('actions/workflows/package-apps.yml'));
+  assert.ok(script.includes('dataset.signed'));
 });
- 
+
 test('Vite build splits scanner and barcode libraries into separate chunks', () => {
   const config = read('vite.config.js');
   assert.match(config, /manualChunks/);
