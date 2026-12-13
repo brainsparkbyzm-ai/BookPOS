@@ -1,0 +1,37 @@
+# BookPOS security layers and boundaries
+
+## Web and PWA delivery
+- The entry page includes a Content Security Policy fallback for GitHub Pages and packaged WebViews.
+- Vercel adds HTTP response security headers: Content Security Policy with frame ancestors disabled, X-Content-Type-Options, Referrer-Policy, X-Frame-Options, HSTS, Permissions-Policy and a popup-compatible Cross-Origin-Opener-Policy.
+- Camera and USB access are restricted to the app origin. Microphone and geolocation are disabled.
+- The service worker only caches same-origin GET assets and does not intercept transaction writes.
+
+## Windows desktop shell
+- Electron uses the secure bookpos://app origin and confines file access to the packaged dist directory.
+- Context isolation, sandboxing and web security are enabled; Node integration is disabled.
+- Untrusted navigation and arbitrary child windows are denied. External HTTP(S) links open in the system browser.
+- Camera permission is limited to video-only media requests.
+
+## Local account controls
+- Password records use PBKDF2-SHA256 with 210,000 iterations and random per-user salts.
+- Failed login lockout, a 30-minute idle timeout and a 12-hour absolute session lifetime are enabled.
+- These are local-device controls, not server-side authorization.
+
+## Optional cloud sync server
+- Configure HTTPS, an exact CORS origin and unique per-store bearer secrets of at least 32 characters.
+- The server checks store authorization, request size, rate limits, schema, duplicate IDs and optimistic revision If-Match before replacing a snapshot.
+- Snapshots are written with restrictive file permissions and atomic rename. Device-local sync tokens are excluded from snapshots.
+- Conflicts fail closed with HTTP 409; back up both devices before resolving them.
+- Do not put sync secrets in frontend build variables or commit .env files.
+
+## Important data boundary
+BookPOS stores records in IndexedDB on each device. The database is not encrypted at rest by BookPOS, and local role checks are not a substitute for server authorization. Use full-device encryption, operating-system accounts and physical access controls on shop computers. Keep separate offline backups and restrict access to the sync server's persistent volume. A person with unrestricted access to the browser profile or developer tools can alter local state.
+
+## Release controls
+- Web, desktop and Android package workflows require automated tests and production builds to pass.
+- Pull-request packaging creates preview/debug artifacts only. Public APK and Play releases use a permanent private signing key stored in GitHub Actions secrets.
+- A debug APK is for evaluation only and must not be presented as a production release.
+- Verify signed artifacts, update-over-install, permissions, printers and backup/restore on real devices before launch.
+
+## Hosting note
+The vercel.json headers apply when served through Vercel. GitHub Pages does not offer the same arbitrary response-header configuration; its entry-page CSP meta tag is only a fallback and cannot replace HTTP-only headers such as HSTS or frame-ancestors.
