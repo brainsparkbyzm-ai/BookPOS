@@ -56,8 +56,7 @@ jobs:
               raise SystemExit("Could not rotate the BookPOS service-worker cache name")
           path.write_text(text, encoding="utf-8")
           PY
-      - name: Run automated tests (legacy expectations are non-blocking)
-        continue-on-error: true
+      - name: Run automated tests
         run: npm test
       - name: Build GitHub Pages production site
         run: npm run build
