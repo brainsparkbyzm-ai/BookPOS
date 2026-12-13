@@ -2,6 +2,8 @@
 
 Offline-first POS with double-entry journals, local login/roles, advanced reports, optional self-hosted multi-device sync and compatible USB ESC/POS printing. Core records remain in IndexedDB on each browser until a sync server is configured.
 
+**Install/use BookPOS:** [Open the published BookPOS web app](https://brainsparkbyzm-ai.github.io/BookPOS/). This is the GitHub Pages installable web build; store data remains local to the browser/app unless you configure cloud sync.
+
 ## Requirements
 - Windows 10/11, macOS or Linux
 - Node.js 24+ and npm
