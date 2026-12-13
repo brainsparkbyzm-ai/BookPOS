@@ -1,7 +1,8 @@
 BookPOS v1.2.9 automated verification status
 
-Latest automated tests: 193 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
+Latest automated tests: 195 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
 Production web build: passed (npm run build).
+Published GitHub Pages app: https://brainsparkbyzm-ai.github.io/BookPOS/ (deployment workflow completed successfully from main).
 Dependency audit: passed; npm audit reports 0 vulnerabilities.
 Real-browser responsive regression: passed in Chromium against the production preview.
 
@@ -15,7 +16,7 @@ Responsive browser coverage:
 
 App packaging verification:
 - Android preview APK: built successfully through Capacitor and Android SDK 36. This is a debug-signed preview, not a Play Store release-signed artifact.
-- Windows desktop preview: installer and portable EXE built successfully through Electron/electron-builder.
+- Windows desktop preview: installer and portable EXE built successfully through Electron/electron-builder on the verified PR head; the post-merge main-branch package verification is still running.
 - PWA manifest, offline service worker and native packaging workflows are included.
 
 Security controls verified or present:
@@ -34,7 +35,8 @@ Security controls verified or present:
 Manual / external validation still required:
 - Physical 58mm/80mm thermal printer output, feed, cut and model-specific alignment.
 - Real Android/Windows hardware camera scanner testing.
-- Production HTTPS deployment smoke test after the Vercel deployment quota resets.
+- Vercel production alias still needs a new deployment: Vercel free-tier daily limit returned HTTP 402; retry after the quota resets.
+- GitHub Pages publish workflow passed; browser HTTP smoke verification from this environment was not possible, but GitHub Pages reported successful deployment and its environment URL.
 - Permanent Android signing and Play Store publication require the owner's keystore/secrets.
 - Multi-device Cloud Sync requires the owner's VPS/domain/token configuration.
 - Independent penetration test, Windows code signing and iOS package/signing require their respective owner credentials/hardware.
