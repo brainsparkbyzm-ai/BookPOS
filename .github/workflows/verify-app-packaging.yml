@@ -9,6 +9,7 @@ on:
       - feature/reports-summary-verification
     paths:
       - 'src/**'
+      - 'tests/**'
       - 'electron/**'
       - 'capacitor.config.json'
       - 'index.html'
