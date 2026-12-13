@@ -15,9 +15,15 @@ export function isReportDateInRange(date, range = '30', now = new Date()) {
   const dateText = String(date ?? '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateText)) return false;
 
-  const transactionDate = new Date(`${dateText}T12:00:00`);
+  const [year, month, day] = dateText.split('-').map(Number);
+  const transactionDate = new Date(year, month - 1, day, 12, 0, 0, 0);
   const end = new Date(now);
-  if (Number.isNaN(transactionDate.getTime()) || Number.isNaN(end.getTime())) return false;
+  if (
+    Number.isNaN(transactionDate.getTime()) || Number.isNaN(end.getTime()) ||
+    transactionDate.getFullYear() !== year ||
+    transactionDate.getMonth() !== month - 1 ||
+    transactionDate.getDate() !== day
+  ) return false;
   end.setHours(12, 0, 0, 0);
 
   const start = new Date(end);
