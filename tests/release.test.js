@@ -29,15 +29,17 @@ test('GitHub Pages tests run before the workflow rotates the service-worker cach
 
 test('official downloads page keeps Windows release and Android preview/signing status separate', () => {
   const page = read('public/download.html');
-  assert.match(page, /releases\\?per_page=20/);
-  assert.match(page, /actions\\/workflows\\/package-apps\\.yml/);
+  const script = read('public/download.js');
+  assert.match(page, /script src="\\.\\/download\\.js" defer/);
   assert.match(page, /debug-signed/);
   assert.match(page, /signing setup guide/);
   assert.match(page, /BookPOS-Windows-Setup/);
   assert.match(page, /BookPOS-Windows-Portable/);
-  assert.match(page, /data\\.signed/);
+  assert.match(script, /releases\\?per_page=20/);
+  assert.match(script, /actions\\/workflows\\/package-apps\\.yml/);
+  assert.match(script, /data\\.signed/);
 });
-
+ 
 test('Vite build splits scanner and barcode libraries into separate chunks', () => {
   const config = read('vite.config.js');
   assert.match(config, /manualChunks/);
