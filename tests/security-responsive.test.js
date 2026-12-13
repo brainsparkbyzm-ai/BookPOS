@@ -121,6 +121,13 @@ test('pull request CI builds Android and Windows preview packages after web qual
   assert.match(workflow, /upload-artifact@v4/);
 });
 
+test('repository ignores local signing secrets and generated native release outputs', () => {
+  const gitignore = read('.gitignore');
+  for (const entry of ['*.jks','*.keystore','*.p12','*.pfx','*.mobileprovision','local.properties','keystore.properties','key.properties','release/','android-dist/']) {
+    assert.ok(gitignore.includes(entry), entry);
+  }
+});
+
 test('app packaging quality gate audits locked npm dependencies before packaging', () => {
   const workflow = read('.github/workflows/verify-app-packaging.yml');
   assert.match(workflow, /npm audit --audit-level=high/);
