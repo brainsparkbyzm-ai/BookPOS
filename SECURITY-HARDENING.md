@@ -24,6 +24,13 @@
 - Conflicts fail closed with HTTP 409; back up both devices before resolving them.
 - Do not put sync secrets in frontend build variables or commit .env files.
 
+## Request and printer hardening
+- Sync request quotas are keyed by the authenticated store when per-store tokens are enabled, so tenants behind a shared reverse proxy do not consume one another's quota. Unauthenticated attempts remain source-address limited, and the in-memory rate-bucket table is bounded.
+- Token values are hashed to fixed-size digests before timing-safe comparison.
+- Snapshot and WhatsApp endpoints accept only the `application/json` media type (optionally with parameters). The WhatsApp send route advertises its own POST CORS preflight rather than inheriting the snapshot API methods.
+- User-controlled receipt text is stripped of C0/C1 control bytes before ESC/POS encoding, preventing product/customer/payment/date text from injecting printer commands.
+- CodeQL security-extended analysis runs for JavaScript/TypeScript and GitHub Actions workflows on pushes, pull requests and a weekly schedule.
+
 ## Important data boundary
 BookPOS stores records in IndexedDB on each device. The database is not encrypted at rest by BookPOS, and local role checks are not a substitute for server authorization. Use full-device encryption, operating-system accounts and physical access controls on shop computers. Keep separate offline backups and restrict access to the sync server's persistent volume. A person with unrestricted access to the browser profile or developer tools can alter local state.
 
