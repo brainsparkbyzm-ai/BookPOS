@@ -41,6 +41,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Audit locked npm dependencies for high and critical vulnerabilities
+        run: npm audit --audit-level=high
       - name: Run all automated tests
         run: npm test
       - name: Build production web application
