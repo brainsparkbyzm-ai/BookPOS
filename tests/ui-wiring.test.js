@@ -39,20 +39,23 @@ test('POS and both inventory scanners have independent stop handles', () => {
   assert.ok(main.includes('function stopInventoryCameraScanner(){stopInventoryLookupScanner();stopInventoryEntryScanner();stopSupplierPurchaseScanner();}'));
 });
 
-test('Sidebar ON control closes the whole panel, not just labels', () => {
-  assert.ok(main.includes('class="sidebar ${sidebarOpen?\'\':\'sidebar-off\'}"'));
-  assert.ok(main.includes('id="sidebarToggle"'));
-  assert.ok(main.includes('syncSidebarState(false)'));
+test('sidebar hamburger fully hides navigation and persists its open state', () => {
+  assert.ok(main.includes('id="mainSidebar"'));
+  assert.ok(main.includes('id="sidebarHamburger"'));
+  assert.ok(main.includes("sidebar.classList.toggle('sidebar-off',!sidebarOpen)"));
+  assert.ok(main.includes("sidebar.setAttribute('aria-hidden',String(!sidebarOpen))"));
   assert.ok(main.includes("localStorage.setItem('bookpos.sidebarOpen',sidebarOpen?'1':'0')"));
+  assert.ok(main.includes("menuButton.addEventListener('click',()=>syncSidebarState(!sidebarOpen))"));
   assert.ok(css.includes('#app>.sidebar.sidebar-off'));
   assert.ok(css.includes('transform:translateX(calc(-100% - 18px))'));
   assert.ok(css.includes('#app>.sidebar.sidebar-off~main'));
 });
 
-test('Sidebar OFF control has a persistent ON launcher', () => {
-  assert.ok(main.includes('id="sidebarReopen"'));
-  assert.ok(main.includes('openButton.addEventListener(\'click\',()=>{syncSidebarState(true)'));
-  assert.ok(css.includes('.sidebar-reopen[hidden]{display:none!important}'));
+test('the same hamburger reopens the hidden sidebar from the workspace edge', () => {
+  assert.ok(main.includes('id="sidebarHamburger"'));
+  assert.ok(main.includes("menuButton.setAttribute('aria-label',sidebarOpen?'Close navigation':'Open navigation')"));
+  assert.ok(css.includes('#app>.sidebar.sidebar-off~main .sidebar-hamburger{left:16px}'));
+  assert.ok(css.includes('.sidebar-hamburger{'));
 });
 
 test('Sidebar drawer supports mobile backdrop and Escape close', () => {
