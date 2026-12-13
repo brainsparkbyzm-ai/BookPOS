@@ -1,20 +1,24 @@
 BookPOS v1.2.9 automated verification status
 
-Automated tests: 156 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
+Automated tests: 169 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
 Production build: passed (npm run build, GitHub Actions).
 
 Current automated coverage includes:
 - Tax-inclusive checkout and refund calculations extract tax from the entered gross price.
-- Reports use shared date filters and summary calculations for net sales, tax, discounts, COGS, gross profit, expenses, net operating profit and purchasing.
+- Reports use shared date filters and summary calculations for net sales, tax, discounts, COGS, gross profit, expenses, net operating profit and purchases.
 - Reports subtract recorded returns from sales, tax, discounts and cost of goods sold.
 - Report range boundaries cover 7 days, 30 days, 90 days, year-to-date and all-time selections.
 - Reports summary cards and CSV export use the same calculated totals.
+- Cash tendered is tracked separately from the invoice amount applied; change due and outstanding balance are calculated and saved.
+- Cash overpayment is validated; partial cash, card/bank and credit settlements have regression tests.
+- Browser receipt preview is tested for 58mm and 80mm layouts, tax-inclusive totals, payment details and print invocation.
+- ESC/POS receipt headings and store identity text are constrained to 58mm/80mm printer columns.
 - Dashboard overview, sidebar navigation, scanner configuration, release version and service-worker cache checks.
 
 Manual deployment verification still required:
-- Physical 58mm/80mm printer output and printer-specific alignment.
+- Physical 58mm/80mm printer output, paper feed and printer-specific alignment.
 - Camera/scanner operation on target phones, tablets and PCs.
 - Browser workflows on target devices and production HTTPS hosting.
 - Multi-device sync between real devices and the deployed sync server.
 
-The passing automated suite and production build do not replace these device and deployment checks.
+The automated test suite and production build do not replace these device and deployment checks.
