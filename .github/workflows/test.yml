@@ -12,7 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  test:
+    name: Automated tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -26,5 +27,19 @@ jobs:
         run: npm ci
       - name: Run automated tests
         run: npm test
+
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
       - name: Verify production build
         run: npm run build
