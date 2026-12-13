@@ -1,10 +1,10 @@
-# BookPOS v1.2.4 — Bookstore & Stationery POS
+# BookPOS v1.2.9 — Bookstore & Stationery POS
 
 Offline-first POS with double-entry journals, local login/roles, advanced reports, optional self-hosted multi-device sync and compatible USB ESC/POS printing. Core records remain in IndexedDB on each browser until a sync server is configured.
 
 ## Requirements
 - Windows 10/11, macOS or Linux
-- Node.js 20+ and npm
+- Node.js 24+ and npm
 - Chrome or Edge recommended
 
 ## Run locally (Windows PowerShell)
