@@ -180,6 +180,45 @@ export function validateSaleRecord(sale) {
   if (!closeMoney(Number(sale.total), Number(sale.netSubtotal) - Number(sale.netDiscount) + Number(sale.tax))) throw new Error('Tax-inclusive sale accounting mismatch');
 } else if (!closeMoney(Number(sale.total), Number(sale.subtotal) - Number(sale.discount) + Number(sale.tax))) throw new Error('Sale total does not match subtotal, discount and tax');
   if (!closeMoney(Number(sale.cost), lineCost)) throw new Error('Sale cost does not match its product lines');
+
+  // Newer sale records keep invoice payment, physical cash tender and change
+  // separate. Validate these fields when present while allowing older backups
+  // that predate the settlement fields to remain restorable.
+  const hasSettlementFields = ['amountPaid', 'amountTendered', 'changeDue', 'balanceDue']
+    .some(field => sale[field] !== undefined);
+  if (hasSettlementFields) {
+    const total = Number(sale.total);
+    const amountPaid = sale.amountPaid === undefined ? total : Number(sale.amountPaid);
+    if (!Number.isFinite(amountPaid) || amountPaid < 0 || amountPaid > total) {
+      throw new Error('Sale contains an invalid amount paid');
+    }
+
+    const paymentStatus = sale.paymentStatus || 'paid';
+    const paymentMethod = sale.paymentMethod || 'Cash';
+    const amountTendered = sale.amountTendered === undefined
+      ? amountPaid
+      : Number(sale.amountTendered);
+    if (!Number.isFinite(amountTendered) || amountTendered < 0) {
+      throw new Error('Sale contains an invalid cash tendered amount');
+    }
+
+    const cashPayment = paymentMethod === 'Cash' && paymentStatus !== 'credit';
+    if (cashPayment && amountTendered < amountPaid) {
+      throw new Error('Cash tendered cannot be less than the amount paid');
+    }
+    const expectedChange = cashPayment ? Math.max(0, amountTendered - amountPaid) : 0;
+    if (sale.changeDue !== undefined &&
+        (!Number.isFinite(Number(sale.changeDue)) ||
+         !closeMoney(Number(sale.changeDue), expectedChange))) {
+      throw new Error('Sale change due does not match the cash settlement');
+    }
+    const expectedBalance = Math.max(0, total - amountPaid);
+    if (sale.balanceDue !== undefined &&
+        (!Number.isFinite(Number(sale.balanceDue)) ||
+         !closeMoney(Number(sale.balanceDue), expectedBalance))) {
+      throw new Error('Sale balance due does not match the amount paid');
+    }
+  }
   return quantities;
 }
 
