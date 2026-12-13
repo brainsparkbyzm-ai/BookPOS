@@ -92,7 +92,7 @@ jobs:
                   continue
               text = path.read_text(encoding="utf-8")
               if mirror not in text and "mavenCentral()" in text:
-                  text = text.replace("mavenCentral()", mirror + "\\n    mavenCentral()")
+                  text = text.replace("mavenCentral()", mirror + "\n    mavenCentral()")
                   path.write_text(text, encoding="utf-8")
           PY
       - name: Add camera permission for barcode scanning
