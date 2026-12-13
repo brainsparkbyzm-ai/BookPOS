@@ -26,15 +26,15 @@ Google currently lists a US$25 one-time registration fee. Identity and contact v
 Run this in PowerShell on a trusted Windows PC with Java keytool available:
 
 \`\`\`powershell
-keytool -genkeypair -v -keystore .\\bookpos-upload.jks -alias bookpos-upload -keyalg RSA -keysize 4096 -validity 10000
+keytool -genkeypair -v -keystore .\\bookpos.jks -alias bookpos -keyalg RSA -keysize 4096 -validity 10000
 \`\`\`
 
-Choose strong passwords and store them safely. Keep at least one offline backup of \`bookpos-upload.jks\`. Never commit the keystore to GitHub and never send it in chat.
+Choose strong passwords and store them safely. Keep at least one offline backup of \`bookpos.jks\`. Never commit the keystore to GitHub and never send it in chat.
 
 Copy its Base64 representation to the clipboard:
 
 \`\`\`powershell
-$bytes = [System.IO.File]::ReadAllBytes(".\\bookpos-upload.jks")
+$bytes = [System.IO.File]::ReadAllBytes(".\\bookpos.jks")
 $base64 = [Convert]::ToBase64String($bytes)
 Set-Clipboard $base64
 \`\`\`
@@ -46,7 +46,7 @@ Create these four repository secrets. Paste values directly into GitHub; do not 
 
 - \`BOOKPOS_ANDROID_KEYSTORE_BASE64\` — the clipboard Base64 text
 - \`BOOKPOS_ANDROID_STORE_PASSWORD\` — keystore password
-- \`BOOKPOS_ANDROID_KEY_ALIAS\` — \`bookpos-upload\`
+- \`BOOKPOS_ANDROID_KEY_ALIAS\` — \`bookpos\`
 - \`BOOKPOS_ANDROID_KEY_PASSWORD\` — key password
 
 For a new Play app, use Play App Signing. Google Play manages the app-signing key; this private keystore is the upload key used to authenticate your submitted App Bundles. Keep the upload key safe for future updates:
