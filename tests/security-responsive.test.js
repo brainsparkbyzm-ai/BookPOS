@@ -18,10 +18,14 @@ test('responsive layout covers phone, small phone, tablet and desktop widths', (
   for (const breakpoint of ['max-width:1100px','max-width:900px','max-width:760px','max-width:600px','max-width:420px','max-width:360px']) {
     assert.ok(css.includes(breakpoint), breakpoint);
   }
-  assert.match(css, /grid-template-columns:minmax\(0,1fr\);[^}]*\.form/);
+  assert.ok(css.includes('.form,.user-create-form{grid-template-columns:minmax(0,1fr)}'));
+  assert.ok(css.includes('.settings-grid,.advanced-settings-grid,.columns{grid-template-columns:minmax(0,1fr)}'));
   assert.match(css, /env\(safe-area-inset-top/);
   assert.match(css, /env\(safe-area-inset-bottom/);
   assert.match(css, /\.table-wrap\{[^}]*overflow-x:auto/);
+  assert.match(css, /min-height:44px!important/);
+  assert.match(css, /font-size:16px!important/);
+  assert.match(css, /\.checkout-button/);
 });
 
 test('native scrollbars remain available and do not disappear globally', () => {
@@ -37,7 +41,11 @@ test('PWA entry page includes a CSP fallback without weakening script policy', (
   assert.match(index, /script-src 'self' blob: 'wasm-unsafe-eval'/);
   assert.match(index, /object-src 'none'/);
   assert.match(index, /connect-src 'self' https:/);
-  assert.doesNotMatch(index, /script-src[^"]*unsafe-inline|script-src[^"]*unsafe-eval/);
+  const policy = index.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1] || '';
+  const scriptPolicy = policy.split(';').map(value => value.trim()).find(value => value.startsWith('script-src')) || '';
+  const scriptTokens = scriptPolicy.split(/\s+/).slice(1);
+  assert.equal(scriptTokens.includes("'unsafe-inline'"), false);
+  assert.equal(scriptTokens.includes("'unsafe-eval'"), false);
 });
 
 test('Vercel deployment applies security headers and keeps the receipt popup opener', () => {
@@ -76,7 +84,7 @@ test('release package workflows use one permanent signing secret set and blockin
   const play = read('.github/workflows/google-play-release.yml');
   const pages = read('.github/workflows/deploy-pages.yml');
   for (const workflow of [direct, play, pages]) {
-    const testSteps = [...workflow.matchAll(/- name: Run automated tests[^\\n]*\\n([\\s\\S]*?)(?=\\n      - name:|$)/g)];
+    const testSteps = [...workflow.matchAll(/- name: Run automated tests[^\n]*\n([\s\S]*?)(?=\n      - name:|$)/g)];
     assert.ok(testSteps.length > 0, 'automated test step exists');
     for (const step of testSteps) {
       assert.doesNotMatch(step[1], /continue-on-error:\\s*true/);
@@ -91,6 +99,15 @@ test('release package workflows use one permanent signing secret set and blockin
   assert.match(play, /@capacitor\/android@9\.2\.0/);
   assert.match(direct, /electron@45\.7\.0/);
   assert.match(direct, /electron-builder@26\.18\.0/);
+  const releaseStart = direct.indexOf('      - name: Publish GitHub Release');
+  const signedAndroidStart = direct.indexOf('      - name: Publish signed Android direct-download APK');
+  const playReleaseStart = direct.indexOf('      - name: Publish Play Store App Bundle');
+  assert.ok(releaseStart >= 0 && signedAndroidStart > releaseStart && playReleaseStart > signedAndroidStart);
+  const windowsRelease = direct.slice(releaseStart, signedAndroidStart);
+  assert.doesNotMatch(windowsRelease, /BookPOS-Android/);
+  const signedAndroid = direct.slice(signedAndroidStart, playReleaseStart);
+  assert.match(signedAndroid, /if: \${{ needs\.android-apk\.outputs\.build_mode == 'signed-release' }}/);
+  assert.match(direct, /Android preview APK is debug-signed and is intentionally excluded from public GitHub Releases/);
 });
 
 test('pull request CI builds Android and Windows preview packages after web quality gates', () => {
@@ -102,4 +119,18 @@ test('pull request CI builds Android and Windows preview packages after web qual
   assert.match(workflow, /assembleDebug/);
   assert.match(workflow, /electron-builder --win nsis portable/);
   assert.match(workflow, /upload-artifact@v4/);
+});
+
+test('repository ignores local signing secrets and generated native release outputs', () => {
+  const gitignore = read('.gitignore');
+  for (const entry of ['*.jks','*.keystore','*.p12','*.pfx','*.mobileprovision','local.properties','keystore.properties','key.properties','release/','android-dist/']) {
+    assert.ok(gitignore.includes(entry), entry);
+  }
+});
+
+test('app packaging quality gate audits locked npm dependencies before packaging', () => {
+  const workflow = read('.github/workflows/verify-app-packaging.yml');
+  assert.match(workflow, /npm audit --audit-level=high/);
+  assert.ok(workflow.indexOf('npm ci') < workflow.indexOf('npm audit --audit-level=high'));
+  assert.ok(workflow.indexOf('npm audit --audit-level=high') < workflow.indexOf('Run all automated tests'));
 });

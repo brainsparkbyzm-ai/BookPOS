@@ -1,0 +1,207 @@
+name: Verify desktop and Android app packaging
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - main
+      - feature/reports-summary-verification
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'electron/**'
+      - 'capacitor.config.json'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
+      - 'electron-builder.yml'
+      - 'playwright.config.js'
+      - 'e2e/**'
+      - 'SECURITY-HARDENING.md'
+      - 'manifest.webmanifest'
+      - 'vercel.json'
+      - '.github/workflows/verify-app-packaging.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-app-packaging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-quality:
+    name: Full tests and web production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Audit locked npm dependencies for high and critical vulnerabilities
+        run: npm audit --audit-level=high
+      - name: Run all automated tests
+        run: npm test
+      - name: Build production web application
+        run: npm run build
+
+  browser-responsive:
+    name: Chromium mobile, tablet and desktop layout checks
+    runs-on: ubuntu-latest
+    needs: web-quality
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked application dependencies
+        run: npm ci
+      - name: Install pinned Playwright test runner
+        run: npm install --no-save --package-lock=false @playwright/test@1.66.0
+      - name: Install Chromium for real-browser layout testing
+        run: npx playwright install --with-deps chromium
+      - name: Build the production web application
+        run: npm run build
+      - name: Test first-run setup and all workspaces at real viewport sizes
+        run: npx playwright test
+      - name: Upload responsive browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BookPOS-Responsive-Browser-Results
+          path: test-results/browser/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  android-preview:
+    name: Generate and build Android preview APK
+    runs-on: ubuntu-24.04
+    needs: web-quality
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+      - name: Install Android SDK platform and build tools
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Install locked application dependencies
+        run: npm ci
+      - name: Install pinned Capacitor 9 tooling
+        run: npm install --no-save --package-lock=false @capacitor/core@9.2.0 @capacitor/cli@9.2.0 @capacitor/android@9.2.0
+      - name: Build web assets
+        run: npm run build
+      - name: Generate native Android project
+        run: npx cap add android
+      - name: Copy web assets and native dependencies
+        run: npx cap sync android
+      - name: Configure Google-hosted Maven Central fallback
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          mirror = "    maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
+          for path in [
+              Path("android/settings.gradle"),
+              Path("android/build.gradle"),
+              Path("android/app/build.gradle"),
+          ]:
+              if not path.exists():
+                  continue
+              text = path.read_text(encoding="utf-8")
+              if mirror not in text and "mavenCentral()" in text:
+                  text = text.replace("mavenCentral()", mirror + "\n    mavenCentral()")
+                  path.write_text(text, encoding="utf-8")
+          PY
+      - name: Add camera permission for barcode scanning
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text(encoding="utf-8")
+          permission = '    <uses-permission android:name="android.permission.CAMERA" />'
+          feature = '    <uses-feature android:name="android.hardware.camera" android:required="false" />'
+          if "android.permission.CAMERA" not in text:
+              root = text.find("<manifest")
+              close = text.find(">", root)
+              if root < 0 or close < 0:
+                  raise SystemExit("AndroidManifest.xml is missing a valid manifest root.")
+              text = text[:close + 1] + "\n" + permission + "\n" + feature + text[close + 1:]
+          manifest.write_text(text, encoding="utf-8")
+          PY
+      - name: Build Android debug APK with repository fallback and retries
+        shell: bash
+        run: |
+          set -euo pipefail
+          attempt=1
+          while [ "$attempt" -le 3 ]; do
+            if (cd android && ./gradlew --no-daemon --max-workers=2 assembleDebug); then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep $((attempt * 20))
+            attempt=$((attempt + 1))
+          done
+      - name: Upload Android preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BookPOS-Android-Preview-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  windows-preview:
+    name: Generate and build Windows desktop installer
+    runs-on: windows-latest
+    needs: web-quality
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked application dependencies
+        run: npm ci
+      - name: Add pinned desktop updater dependency
+        run: npm install --save-exact --package-lock=false electron-updater@6.8.12
+      - name: Install pinned Electron packager
+        run: npm install --no-save --package-lock=false electron@45.7.0 electron-builder@26.18.0
+      - name: Build production web assets
+        run: npm run build
+      - name: Package Windows installer and portable EXE
+        run: npx electron-builder --win nsis portable --x64 --publish never
+      - name: Upload Windows preview artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: BookPOS-Windows-Preview
+          path: |
+            release/*.exe
+            release/latest.yml
+            release/*.blockmap
+          if-no-files-found: error
+          retention-days: 7

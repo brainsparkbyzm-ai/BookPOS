@@ -49,9 +49,8 @@ jobs:
       - name: Install desktop updater and packager
         run: |
           npm install --save-exact --package-lock=false electron-updater@6.8.12
-          npm install --no-save --package-lock=false electron@latest electron-builder@26
-      - name: Run automated tests (non-blocking; retain test results)
-        continue-on-error: true
+          npm install --no-save --package-lock=false electron@45.7.0 electron-builder@26.18.0
+      - name: Run automated tests
         run: npm test
       - name: Build web application
         run: npm run build
@@ -88,8 +87,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
-          cache-dependency-path: package-lock.json
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
       - name: Install Android platform tools
@@ -106,9 +103,8 @@ jobs:
           if [ "$NEXT_PATCH" -le "$PATCH" ]; then NEXT_PATCH=$((PATCH + 1)); fi
           npm version "$MAJOR.$MINOR.$NEXT_PATCH" --no-git-tag-version
       - name: Install Capacitor Android tooling
-        run: npm install --no-save --package-lock=false @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
-      - name: Run automated tests (non-blocking; retain test results)
-        continue-on-error: true
+        run: npm install --no-save --package-lock=false @capacitor/core@9.2.0 @capacitor/cli@9.2.0 @capacitor/android@9.2.0
+      - name: Run automated tests
         run: npm test
       - name: Build web application
         run: npm run build
@@ -297,11 +293,15 @@ jobs:
           VERSION: ${{ steps.app_version.outputs.value }}
         run: |
           mkdir -p release-assets
-          cp downloads/android/BookPOS-Android.apk "release-assets/BookPOS-Android-v${VERSION}.apk"
-          cp downloads/android/BookPOS-Android.apk "release-assets/BookPOS-Android.apk"
-          echo "Android signing mode: ${{ needs.android-apk.outputs.build_mode }}" > release-assets/BookPOS-Android-Build-Info.txt
-          if [ -f downloads/android/BookPOS-Android-PlayStore.aab ]; then
-            cp downloads/android/BookPOS-Android-PlayStore.aab "release-assets/BookPOS-Android-PlayStore-v${VERSION}.aab"
+          if [[ "${{ needs.android-apk.outputs.build_mode }}" == "signed-release" ]]; then
+            cp downloads/android/BookPOS-Android.apk "release-assets/BookPOS-Android-v${VERSION}.apk"
+            cp downloads/android/BookPOS-Android.apk "release-assets/BookPOS-Android.apk"
+            echo "Android signing mode: signed-release" > release-assets/BookPOS-Android-Build-Info.txt
+            if [ -f downloads/android/BookPOS-Android-PlayStore.aab ]; then
+              cp downloads/android/BookPOS-Android-PlayStore.aab "release-assets/BookPOS-Android-PlayStore-v${VERSION}.aab"
+            fi
+          else
+            echo "Android preview APK is debug-signed and is intentionally excluded from public GitHub Releases." > release-assets/Android-Preview-Not-Published.txt
           fi
           cp "downloads/windows/BookPOS-${VERSION}-x64.exe" "release-assets/BookPOS-${VERSION}-x64.exe"
           cp "downloads/windows/BookPOS-${VERSION}-x64.exe" "release-assets/BookPOS-Windows-Setup-v${VERSION}.exe"
@@ -317,9 +317,6 @@ jobs:
           name: BookPOS v${{ steps.app_version.outputs.value }}
           generate_release_notes: true
           files: |
-            release-assets/BookPOS-Android-v${{ steps.app_version.outputs.value }}.apk
-            release-assets/BookPOS-Android.apk
-            release-assets/BookPOS-Android-Build-Info.txt
             release-assets/BookPOS-${{ steps.app_version.outputs.value }}-x64.exe
             release-assets/BookPOS-${{ steps.app_version.outputs.value }}-x64.exe.blockmap
             release-assets/latest.yml
@@ -330,8 +327,20 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Publish signed Android direct-download APK
+        if: ${{ needs.android-apk.outputs.build_mode == 'signed-release' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.app_version.outputs.value }}
+          files: |
+            release-assets/BookPOS-Android-v${{ steps.app_version.outputs.value }}.apk
+            release-assets/BookPOS-Android.apk
+            release-assets/BookPOS-Android-Build-Info.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Publish Play Store App Bundle
-        if: ${{ hashFiles('release-assets/*.aab') != '' }}
+        if: ${{ needs.android-apk.outputs.build_mode == 'signed-release' && hashFiles('release-assets/*.aab') != '' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.app_version.outputs.value }}

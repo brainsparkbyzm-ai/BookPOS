@@ -24,7 +24,7 @@ test('camera stream has multiple compatible capture fallbacks and waits for real
 });
 
 test('ZXing reader receives the correct options object and decodes a live video element', () => {
-  assert.match(scanner, /new BrowserMultiFormatReader\(buildHints\(\),\s*\{[\s\S]*delayBetweenScanAttempts:\s*120[\s\S]*delayBetweenScanSuccess:\s*180/);
+  assert.match(scanner, /new BrowserMultiFormatReader\(buildHints\(\),\s*\{[\s\S]*delayBetweenScanAttempts:\s*80[\s\S]*delayBetweenScanSuccess:\s*100/);
   assert.match(scanner, /reader\.decodeFromVideoElement\(video,/);
 });
 

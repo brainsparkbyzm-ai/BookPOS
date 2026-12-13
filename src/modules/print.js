@@ -1,6 +1,6 @@
 import JsBarcode from 'jsbarcode';
 import QRCode from 'qrcode';
-import { money, esc } from './utils.js';
+import { esc } from './utils.js';
 
 /** Accept a canonical HTTPS website URL; allow HTTP only for localhost testing. */
 export function normalizeReceiptWebsite(value = '') {
@@ -26,7 +26,16 @@ function receiptQrMarkup(qrData, website) {
 }
 
 function receiptMoney(value, currency) {
-  return money(value, currency).replace(/\u00a0/g, ' ');
+  const amount = Number(value);
+  const code = /^[A-Z]{3}$/.test(String(currency || '').toUpperCase())
+    ? String(currency).toUpperCase()
+    : 'PKR';
+  return new Intl.NumberFormat('en-PK', {
+    style: 'currency',
+    currency: code,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(Number.isFinite(amount) ? amount : 0).replace(/\u00a0/g, ' ');
 }
 
 function receiptLogoMarkup(settings = {}) {

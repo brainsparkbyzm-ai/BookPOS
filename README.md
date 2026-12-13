@@ -1,10 +1,10 @@
-# BookPOS v1.2.4 — Bookstore & Stationery POS
+# BookPOS v1.2.9 — Bookstore & Stationery POS
 
 Offline-first POS with double-entry journals, local login/roles, advanced reports, optional self-hosted multi-device sync and compatible USB ESC/POS printing. Core records remain in IndexedDB on each browser until a sync server is configured.
 
 ## Requirements
 - Windows 10/11, macOS or Linux
-- Node.js 20+ and npm
+- Node.js 24+ and npm
 - Chrome or Edge recommended
 
 ## Run locally (Windows PowerShell)
@@ -30,6 +30,9 @@ Run the automated core tests with:
 ```powershell
 npm test
 ```
+
+## Encrypted offline backups
+In Settings → Backup & restore, use **Download encrypted backup** to create a password-protected archive. BookPOS uses PBKDF2-SHA256 and AES-256-GCM; create a passphrase of at least 12 characters and keep it separate from the backup file. Restore accepts both encrypted backups and older plain JSON backups. BookPOS does not store or recover the backup password. A forgotten password means the encrypted archive cannot be restored.
 
 ## Production build
 ```powershell

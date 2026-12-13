@@ -15,10 +15,17 @@ test('BookPOS uses the selected Deep Ink, Sage, Ivory and Brass palette',()=>{
 test('Manrope and DM Sans are loaded for headings and UI text',()=>{
   assert.match(css,/family=Manrope/);assert.match(css,/family=DM\+Sans/);assert.match(css,/font-family:'DM Sans'/);
 });
-test('Dashboard uses current local records for KPIs, seven-day chart, sales and stock alerts',()=>{
-  assert.match(main,/function lastSevenDaySales\(/);assert.match(main,/function salesTrendChart\(/);assert.match(main,/function dashboard\(/);
-  for(const item of ['Monthly sales','Net profit','Products in store','Low stock items','Recent sales','Stock alerts']) assert.ok(main.includes(item),item);
+test('Dashboard overview keeps the streamlined welcome, quick actions and recent billing',()=>{
+  const start=main.indexOf('function dashboard(){');
+  const end=main.indexOf('function ',start+20);
+  const page=main.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  for(const item of ['YOUR STORE AT A GLANCE','Start a Sale','Add Product','Returns & Refunds','Recent Billing Transactions']) assert.ok(page.includes(item),item);
+  assert.ok(page.includes('const recent=[...state.sales]'));
+  assert.ok(page.includes('salesTable(recent)'));
+  assert.ok(page.includes('bindOverviewReturns()'));
 });
+
 test('Global product search routes to POS or inventory search',()=>{
   assert.match(main,/id="globalSearch"/);assert.match(main,/globalSearch\?\.addEventListener\('keydown'/);assert.match(main,/dispatchEvent\(new Event\('input'/);
 });

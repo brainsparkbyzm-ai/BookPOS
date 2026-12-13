@@ -40,21 +40,20 @@ jobs:
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Verify upload signing secrets
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          BOOKPOS_ANDROID_KEYSTORE_BASE64: ${{ secrets.BOOKPOS_ANDROID_KEYSTORE_BASE64 }}
+          BOOKPOS_ANDROID_STORE_PASSWORD: ${{ secrets.BOOKPOS_ANDROID_STORE_PASSWORD }}
+          BOOKPOS_ANDROID_KEY_ALIAS: ${{ secrets.BOOKPOS_ANDROID_KEY_ALIAS }}
+          BOOKPOS_ANDROID_KEY_PASSWORD: ${{ secrets.BOOKPOS_ANDROID_KEY_PASSWORD }}
         run: |
-          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing ANDROID_KEYSTORE_BASE64 repository secret" && exit 1)
-          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo "Missing ANDROID_KEYSTORE_PASSWORD repository secret" && exit 1)
-          test -n "$ANDROID_KEY_ALIAS" || (echo "Missing ANDROID_KEY_ALIAS repository secret" && exit 1)
-          test -n "$ANDROID_KEY_PASSWORD" || (echo "Missing ANDROID_KEY_PASSWORD repository secret" && exit 1)
+          test -n "$BOOKPOS_ANDROID_KEYSTORE_BASE64" || (echo "Missing BOOKPOS_ANDROID_KEYSTORE_BASE64 repository secret" && exit 1)
+          test -n "$BOOKPOS_ANDROID_STORE_PASSWORD" || (echo "Missing BOOKPOS_ANDROID_STORE_PASSWORD repository secret" && exit 1)
+          test -n "$BOOKPOS_ANDROID_KEY_ALIAS" || (echo "Missing BOOKPOS_ANDROID_KEY_ALIAS repository secret" && exit 1)
+          test -n "$BOOKPOS_ANDROID_KEY_PASSWORD" || (echo "Missing BOOKPOS_ANDROID_KEY_PASSWORD repository secret" && exit 1)
       - name: Install application dependencies
         run: npm ci
       - name: Install Capacitor Android tooling
-        run: npm install --no-save --package-lock=false @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
-      - name: Run automated tests (non-blocking until legacy expectations are refreshed)
-        continue-on-error: true
+        run: npm install --no-save --package-lock=false @capacitor/core@9.2.0 @capacitor/cli@9.2.0 @capacitor/android@9.2.0
+      - name: Run automated tests
         run: npm test
       - name: Build web application
         run: npm run build
@@ -62,18 +61,35 @@ jobs:
         run: npx cap add android
       - name: Sync web assets and native plugins
         run: npx cap sync android
+      - name: Add camera permission for barcode scanning
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text(encoding="utf-8")
+          permission = '    <uses-permission android:name="android.permission.CAMERA" />'
+          feature = '    <uses-feature android:name="android.hardware.camera" android:required="false" />'
+          if "android.permission.CAMERA" not in text:
+              root = text.find("<manifest")
+              close = text.find(">", root)
+              if root < 0 or close < 0:
+                  raise SystemExit("AndroidManifest.xml is missing a valid manifest root.")
+              text = text[:close + 1] + "\n" + permission + "\n" + feature + text[close + 1:]
+          manifest.write_text(text, encoding="utf-8")
+          PY
       - name: Configure signed release bundle
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          BOOKPOS_ANDROID_KEYSTORE_BASE64: ${{ secrets.BOOKPOS_ANDROID_KEYSTORE_BASE64 }}
+          BOOKPOS_ANDROID_STORE_PASSWORD: ${{ secrets.BOOKPOS_ANDROID_STORE_PASSWORD }}
+          BOOKPOS_ANDROID_KEY_ALIAS: ${{ secrets.BOOKPOS_ANDROID_KEY_ALIAS }}
+          BOOKPOS_ANDROID_KEY_PASSWORD: ${{ secrets.BOOKPOS_ANDROID_KEY_PASSWORD }}
           RELEASE_VERSION_NAME: ${{ inputs.version_name }}
           RELEASE_VERSION_CODE: ${{ inputs.version_code }}
         shell: bash
         run: |
           mkdir -p android/app
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          echo "$BOOKPOS_ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
           chmod 600 android/app/upload-keystore.jks
           python3 - <<'PY'
           import os, re
@@ -96,9 +112,9 @@ jobs:
               signing = """    signingConfigs {
                   release {
                       storeFile file("upload-keystore.jks")
-                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                      storePassword System.getenv("BOOKPOS_ANDROID_STORE_PASSWORD")
+                      keyAlias System.getenv("BOOKPOS_ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("BOOKPOS_ANDROID_KEY_PASSWORD")
                   }
               }
           """
@@ -114,9 +130,9 @@ jobs:
       - name: Build signed Android App Bundle
         working-directory: android
         env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          BOOKPOS_ANDROID_STORE_PASSWORD: ${{ secrets.BOOKPOS_ANDROID_STORE_PASSWORD }}
+          BOOKPOS_ANDROID_KEY_ALIAS: ${{ secrets.BOOKPOS_ANDROID_KEY_ALIAS }}
+          BOOKPOS_ANDROID_KEY_PASSWORD: ${{ secrets.BOOKPOS_ANDROID_KEY_PASSWORD }}
         run: ./gradlew --no-daemon bundleRelease
       - name: Upload signed AAB for Play Console
         uses: actions/upload-artifact@v4

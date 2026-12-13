@@ -42,20 +42,37 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) {
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const safeEqual = (a, b) => {
-  const x = Buffer.from(String(a)), y = Buffer.from(String(b));
-  return x.length === y.length && timingSafeEqual(x, y);
+  // Compare fixed-size digests so secret length differences do not short-circuit
+  // the timing-safe comparison.
+  const x = createHash('sha256').update(String(a)).digest();
+  const y = createHash('sha256').update(String(b)).digest();
+  return timingSafeEqual(x, y);
 };
 const isAuthorizedForStore = (storeId, supplied) => {
   const expected = perStoreTokens ? perStoreTokens[storeId] : token;
   return Boolean(expected && safeEqual(supplied, expected));
 };
-function rateLimitKey(req) { return `${req.socket.remoteAddress || 'unknown'}`; }
-function isRateLimited(req) {
-  const now = Date.now(), key = rateLimitKey(req);
+function rateLimitKey(req, storeId, authorized, supplied) {
+  if (authorized) return perStoreTokens ? `store:${storeId}` : `token:${hash(supplied)}`;
+  return `ip:${req.socket.remoteAddress || 'unknown'}`;
+}
+function isRateLimited(req, storeId, authorized, supplied) {
+  const now = Date.now(), key = rateLimitKey(req, storeId, authorized, supplied);
   const current = rateBuckets.get(key);
   if (!current || now - current.startedAt >= RATE_WINDOW_MS) { rateBuckets.set(key, { startedAt: now, count: 1 }); return false; }
   current.count += 1;
-  if (rateBuckets.size > 2048) for (const [entry, bucket] of rateBuckets) if (now - bucket.startedAt >= RATE_WINDOW_MS) rateBuckets.delete(entry);
+  if (rateBuckets.size > 2048) {
+    for (const [entry, bucket] of rateBuckets) {
+      if (now - bucket.startedAt >= RATE_WINDOW_MS) rateBuckets.delete(entry);
+    }
+    // Bound memory even when many distinct source addresses arrive inside
+    // one rate window. Oldest buckets are evicted first.
+    while (rateBuckets.size > 4096) {
+      const oldest = rateBuckets.keys().next().value;
+      if (oldest === undefined) break;
+      rateBuckets.delete(oldest);
+    }
+  }
   return current.count > RATE_LIMIT;
 }
 const fileForStore = storeId => join(dirname(dataFile), `bookpos-${storeId}.json`);
@@ -129,23 +146,27 @@ async function withStoreWriteLock(storeId, operation) {
 
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin;
+  const url = new URL(req.url, 'http://localhost');
   if (origin && origin !== corsOrigin) { send(req, res, 403, { error: 'Origin is not allowed' }); return; }
   if (req.method === 'OPTIONS') {
-    if (origin && origin !== corsOrigin) { res.writeHead(403); res.end(); return; }
-    res.writeHead(204, { 'Access-Control-Allow-Origin': corsOrigin, 'Access-Control-Allow-Headers': 'Authorization, Content-Type, If-Match', 'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS', Vary: 'Origin' });
+    const allowedMethods = /^\/api\/bookpos\/whatsapp\/send\/[A-Za-z0-9_-]{3,80}$/.test(url.pathname)
+      ? 'POST, OPTIONS'
+      : 'GET, PUT, OPTIONS';
+    res.writeHead(204, { 'Access-Control-Allow-Origin': corsOrigin, 'Access-Control-Allow-Headers': 'Authorization, Content-Type, If-Match', 'Access-Control-Allow-Methods': allowedMethods, Vary: 'Origin' });
     res.end();
     return;
   }
-  const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/health' && req.method === 'GET') { send(req, res, 200, { ok: true, service: 'BookPOS Sync Server', protocol: 1 }); return; }
 
   const waMatch = url.pathname.match(/^\/api\/bookpos\/whatsapp\/send\/([A-Za-z0-9_-]{3,80})$/);
   if (waMatch) {
     if (req.method !== 'POST') { send(req,res,405,{error:'Method not allowed'}); return; }
-    if (isRateLimited(req)) { send(req,res,429,{error:'Too many requests. Try again in a minute.'},{'Retry-After':'60'}); return; }
     const storeId=waMatch[1];
     const supplied=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'');
-    if(!isAuthorizedForStore(storeId,supplied)){send(req,res,401,{error:'Unauthorized for this Store ID'});return;}
+    const authorized=isAuthorizedForStore(storeId,supplied);
+    if (isRateLimited(req,storeId,authorized,supplied)) { send(req,res,429,{error:'Too many requests. Try again in a minute.'},{'Retry-After':'60'}); return; }
+    if(!authorized){send(req,res,401,{error:'Unauthorized for this Store ID'});return;}
+    if(String(req.headers['content-type']||'').split(';',1)[0].trim().toLowerCase()!=='application/json'){send(req,res,415,{error:'Content-Type must be application/json'});return;}
     if(!waAccessToken||!waPhoneNumberId||!/^v\d+\.\d+$/.test(waGraphVersion)){
       send(req,res,503,{error:'WhatsApp server configuration is incomplete. Configure the Meta access token, phone number ID and Graph API version.'});return;
     }
@@ -193,9 +214,10 @@ const server = http.createServer(async (req, res) => {
 
   const match = url.pathname.match(/^\/api\/bookpos\/snapshot\/([A-Za-z0-9_-]{3,80})$/);
   if (!match || !['GET', 'PUT'].includes(req.method)) { send(req, res, 404, { error: 'Not found' }); return; }
-  if (isRateLimited(req)) { send(req, res, 429, { error: 'Too many sync requests. Try again in a minute.' }, { 'Retry-After': '60' }); return; }
   const supplied = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (!isAuthorizedForStore(match[1], supplied)) { send(req, res, 401, { error: 'Unauthorized for this Store ID' }); return; }
+  const authorized = isAuthorizedForStore(match[1], supplied);
+  if (isRateLimited(req, match[1], authorized, supplied)) { send(req, res, 429, { error: 'Too many sync requests. Try again in a minute.' }, { 'Retry-After': '60' }); return; }
+  if (!authorized) { send(req, res, 401, { error: 'Unauthorized for this Store ID' }); return; }
   try {
     const storeId = match[1];
     if (req.method === 'GET') {
@@ -205,7 +227,7 @@ const server = http.createServer(async (req, res) => {
       send(req, res, 200, current, { ETag: `"${current.revision}"` });
       return;
     }
-    if (!String(req.headers['content-type'] || '').toLowerCase().includes('application/json')) { send(req, res, 415, { error: 'Content-Type must be application/json' }); return; }
+    if (String(req.headers['content-type'] || '').split(';', 1)[0].trim().toLowerCase() !== 'application/json') { send(req, res, 415, { error: 'Content-Type must be application/json' }); return; }
     const body = await readBody(req);
     validateSnapshot(body?.snapshot);
     const result = await withStoreWriteLock(storeId, async () => {

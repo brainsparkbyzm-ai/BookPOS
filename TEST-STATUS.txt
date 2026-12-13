@@ -1,16 +1,42 @@
-BookPOS v1.2.7 automated verification status
+BookPOS v1.2.9 automated verification status
 
-Automated tests: 148 passed, 0 failed (npm test).
-JavaScript syntax: passed for all app, module, sync-server, test and Vite configuration files.
-Production build: not verified in this isolated workspace because npm dependency installation timed out; run npm install and npm run build on the target Windows PC.
-Hardware verification: physical 58mm/80mm printer, camera on target hardware, mobile devices and production HTTPS hosting must be tested in the deployment environment.
+Latest automated tests: 193 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
+Production web build: passed (npm run build).
+Dependency audit: passed; npm audit reports 0 vulnerabilities.
+Real-browser responsive regression: passed in Chromium against the production preview.
 
-New v1.2.7 coverage:
-- POS repeat-customer auto-save and retro-link policy.
-- Store logo and profile fields on browser and ESC/POS receipts.
-- Supplier-linked purchases update payable ledgers whether paid, partial or credit.
-- Historical supplier purchase ledger backfill.
-- Supplier return credit beyond payable is classified as supplier receivable.
-- Supplier refunds received are limited to receivable balance.
-- Sales commit cleanup does not remove customer after a successful sale.
-- Customer and supplier account summaries retain return/refund activity correctly.
+Responsive browser coverage:
+- 10 viewport widths: 320, 360, 390, 430, 600, 768, 1024, 1280, 1440 and 1920 CSS pixels.
+- 12 workspaces: dashboard, POS, sales, books, customers, suppliers, expenses, reports, ledger, accounting, users and settings.
+- First-run Administrator and store-profile setup.
+- Long product/customer/supplier data.
+- No document-level horizontal overflow or visible elements outside the viewport.
+- POS customer input meets a 44px touch-height target and 16px mobile font sizing.
+
+App packaging verification:
+- Android preview APK: built successfully through Capacitor and Android SDK 36. This is a debug-signed preview, not a Play Store release-signed artifact.
+- Windows desktop preview: installer and portable EXE built successfully through Electron/electron-builder.
+- PWA manifest, offline service worker and native packaging workflows are included.
+
+Security controls verified or present:
+- CSP and browser security response headers.
+- Electron context isolation, sandbox, disabled Node integration, secure app protocol and navigation allowlist.
+- PBKDF2-SHA256 password hashes, failed-login lockout, idle/absolute session expiry and role-based local access.
+- HTTPS-only sync, per-store bearer tokens, CORS allowlist, rate limiting, schema validation, revision conflicts and local token exclusion.
+- npm lockfile audit blocks high/critical dependency advisories.
+- Sync server tests cover WhatsApp POST CORS preflight, strict JSON media types, proxy-safe per-store quotas, token comparison and a bounded in-memory rate limiter.
+- Thermal receipt regression verifies untrusted product, payment and date/time fields cannot inject ESC/POS control commands.
+- Encrypted backup export/restore tests cover AES-GCM confidentiality, random nonce/salt, wrong password, ciphertext tampering and envelope validation.
+- Release publishing tests verify debug-signed Android preview APKs cannot be attached to public GitHub Releases; signed APK/AAB publication is gated by the permanent signing secrets.
+- Repository ignore rules exclude local Android signing configuration, private signing materials and generated native release output.
+- CodeQL security-extended analysis is configured for JavaScript/TypeScript and GitHub Actions workflows.
+
+Manual / external validation still required:
+- Physical 58mm/80mm thermal printer output, feed, cut and model-specific alignment.
+- Real Android/Windows hardware camera scanner testing.
+- Production HTTPS deployment smoke test after the Vercel deployment quota resets.
+- Permanent Android signing and Play Store publication require the owner's keystore/secrets.
+- Multi-device Cloud Sync requires the owner's VPS/domain/token configuration.
+- Independent penetration test, Windows code signing and iOS package/signing require their respective owner credentials/hardware.
+
+The debug APK, Windows preview and automated tests are not substitutes for production signing, physical-device checks or an independent security assessment.

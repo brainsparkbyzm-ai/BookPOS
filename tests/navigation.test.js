@@ -24,10 +24,21 @@ test('navigation accepts every rendered section and rejects unknown destinations
   assert.match(main, /if\(!allowedViews\.has\(nextView\)\)return/);
 });
 
-test('route changes stop active camera sessions, refresh data and render target page', () => {
-  assert.match(main, /stopPosCameraScanner\(\);\s*stopInventoryCameraScanner\(\);\s*await refresh\(\);[\s\S]*?view=nextView;\s*render\(\);/);
+test('route changes stop scanners, refresh records and re-check access before rendering', () => {
+  const start = main.indexOf('async function go(nextView){');
+  const end = main.indexOf('function card(', start);
+  const route = main.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(route.indexOf('stopPosCameraScanner();') >= 0);
+  assert.ok(route.indexOf('stopInventoryCameraScanner();') > route.indexOf('stopPosCameraScanner();'));
+  assert.ok(route.indexOf('await refresh();') > route.indexOf('stopInventoryCameraScanner();'));
+  assert.ok(route.includes('state.users.find(user=>user.id===currentUser.id&&user.active!==false)'));
+  assert.ok(route.includes('if(!canAccessView(currentUser,nextView))'));
+  assert.ok(route.includes('view=nextView;') && route.includes('sidebarOpen=false;') && route.includes('render();'));
 });
 
-test('service worker cache is bumped for the navigation repair', () => {
-  assert.match(sw, /bookpos-v128/);
+test('service worker cache version matches the current package version', () => {
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const cacheVersion = pkg.version.replaceAll('.', '');
+  assert.match(sw, new RegExp('bookpos-v' + cacheVersion));
 });

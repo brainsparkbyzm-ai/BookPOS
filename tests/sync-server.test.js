@@ -23,6 +23,10 @@ test('self-hosted sync endpoint authenticates, validates, versions and isolates 
   const unauthorized=await fetch(`${base}/api/bookpos/snapshot/STORE-A`,{headers:{'Content-Type':'application/json'}});
   assert.equal(unauthorized.status,401);
   const snapshot={app:'BookPOS',schema:4,exportedAt:new Date().toISOString(),data:{books:[{id:'B1',name:'Book'}],settings:[{id:'main',shopName:'Store'}]}};
+  const invalidMime=await fetch(`${base}/api/bookpos/snapshot/STORE-A`,{method:'PUT',headers:{...headers,'Content-Type':'application/jsonp','If-Match':'*'},body:JSON.stringify({snapshot})});
+  assert.equal(invalidMime.status,415);
+  const waInvalidMime=await fetch(`${base}/api/bookpos/whatsapp/send/STORE-A`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'text/plain'},body:'{}'});
+  assert.equal(waInvalidMime.status,415);
   const created=await fetch(`${base}/api/bookpos/snapshot/STORE-A`,{method:'PUT',headers:{...headers,'If-Match':'*'},body:JSON.stringify({snapshot})});
   assert.equal(created.status,200);
   const get=await fetch(`${base}/api/bookpos/snapshot/STORE-A`,{headers:{Authorization:`Bearer ${token}`}});
@@ -52,6 +56,18 @@ test('per-store sync tokens isolate stores and server responses include security
   let ready = false;
   for (let attempt = 0; attempt < 50; attempt++) { try { const response = await fetch(`${base}/health`); if (response.ok) { ready = true; break; } } catch {} await wait(50); }
   assert.equal(ready, true, `sync server did not start: ${output}`);
+  const waPreflight = await fetch(`${base}/api/bookpos/whatsapp/send/STORE-A`, {
+    method: 'OPTIONS',
+    headers: { Origin: 'http://localhost:5173', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'authorization,content-type' }
+  });
+  assert.equal(waPreflight.status, 204);
+  assert.match(waPreflight.headers.get('access-control-allow-methods') || '', /POST/);
+  const syncPreflight = await fetch(`${base}/api/bookpos/snapshot/STORE-A`, {
+    method: 'OPTIONS',
+    headers: { Origin: 'http://localhost:5173', 'Access-Control-Request-Method': 'PUT' }
+  });
+  assert.equal(syncPreflight.status, 204);
+  assert.doesNotMatch(syncPreflight.headers.get('access-control-allow-methods') || '', /POST/);
   const snapshot = { app: 'BookPOS', schema: 4, exportedAt: new Date().toISOString(), data: { books: [{ id: 'A1' }] } };
   const createA = await fetch(`${base}/api/bookpos/snapshot/STORE-A`, { method: 'PUT', headers: { Authorization: `Bearer ${tokenA}`, 'Content-Type': 'application/json', 'If-Match': '*' }, body: JSON.stringify({ snapshot }) });
   assert.equal(createA.status, 200);
@@ -60,6 +76,16 @@ test('per-store sync tokens isolate stores and server responses include security
   assert.equal(crossStore.status, 401);
   const readB = await fetch(`${base}/api/bookpos/snapshot/STORE-B`, { headers: { Authorization: `Bearer ${tokenB}` } });
   assert.equal(readB.status, 404);
+  let storeLimited;
+  for (let index = 0; index < 119; index++) {
+    storeLimited = await fetch(`${base}/api/bookpos/snapshot/STORE-A`, { headers: { Authorization: `Bearer ${tokenA}` } });
+    assert.equal(storeLimited.status, 200);
+  }
+  storeLimited = await fetch(`${base}/api/bookpos/snapshot/STORE-A`, { headers: { Authorization: `Bearer ${tokenA}` } });
+  assert.equal(storeLimited.status, 429);
+  assert.equal(storeLimited.headers.get('retry-after'), '60');
+  const storeBStillAvailable = await fetch(`${base}/api/bookpos/snapshot/STORE-B`, { headers: { Authorization: `Bearer ${tokenB}` } });
+  assert.equal(storeBStillAvailable.status, 404);
   let limited;
   for (let index = 0; index < 121; index++) {
     limited = await fetch(`${base}/api/bookpos/snapshot/STORE-A`, { headers: { Authorization: 'Bearer incorrect-token' } });
