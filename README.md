@@ -31,6 +31,9 @@ Run the automated core tests with:
 npm test
 ```
 
+## Encrypted offline backups
+In Settings → Backup & restore, use **Download encrypted backup** to create a password-protected archive. BookPOS uses PBKDF2-SHA256 and AES-256-GCM; create a passphrase of at least 12 characters and keep it separate from the backup file. Restore accepts both encrypted backups and older plain JSON backups. BookPOS does not store or recover the backup password. A forgotten password means the encrypted archive cannot be restored.
+
 ## Production build
 ```powershell
 npm install
