@@ -21,10 +21,11 @@ test('Dashboard overview keeps the streamlined welcome, quick actions and recent
   const page=main.slice(start,end);
   assert.ok(start>=0&&end>start);
   for(const item of ['YOUR STORE AT A GLANCE','Start a Sale','Add Product','Returns & Refunds','Recent Billing Transactions']) assert.ok(page.includes(item),item);
-  assert.match(page,/const recent=\\[\\.\\.\\.state\\.sales\\]/);
-  assert.match(page,/salesTable\\(recent\\)/);
-  assert.match(page,/bindOverviewReturns\\(\\)/);
+  assert.ok(page.includes('const recent=[...state.sales]'));
+  assert.ok(page.includes('salesTable(recent)'));
+  assert.ok(page.includes('bindOverviewReturns()'));
 });
+
 test('Global product search routes to POS or inventory search',()=>{
   assert.match(main,/id="globalSearch"/);assert.match(main,/globalSearch\?\.addEventListener\('keydown'/);assert.match(main,/dispatchEvent\(new Event\('input'/);
 });
