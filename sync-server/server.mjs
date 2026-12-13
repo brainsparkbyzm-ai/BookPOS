@@ -42,8 +42,11 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) {
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const safeEqual = (a, b) => {
-  const x = Buffer.from(String(a)), y = Buffer.from(String(b));
-  return x.length === y.length && timingSafeEqual(x, y);
+  // Compare fixed-size digests so secret length differences do not short-circuit
+  // the timing-safe comparison.
+  const x = createHash('sha256').update(String(a)).digest();
+  const y = createHash('sha256').update(String(b)).digest();
+  return timingSafeEqual(x, y);
 };
 const isAuthorizedForStore = (storeId, supplied) => {
   const expected = perStoreTokens ? perStoreTokens[storeId] : token;
@@ -58,7 +61,18 @@ function isRateLimited(req, storeId, authorized, supplied) {
   const current = rateBuckets.get(key);
   if (!current || now - current.startedAt >= RATE_WINDOW_MS) { rateBuckets.set(key, { startedAt: now, count: 1 }); return false; }
   current.count += 1;
-  if (rateBuckets.size > 2048) for (const [entry, bucket] of rateBuckets) if (now - bucket.startedAt >= RATE_WINDOW_MS) rateBuckets.delete(entry);
+  if (rateBuckets.size > 2048) {
+    for (const [entry, bucket] of rateBuckets) {
+      if (now - bucket.startedAt >= RATE_WINDOW_MS) rateBuckets.delete(entry);
+    }
+    // Bound memory even when many distinct source addresses arrive inside
+    // one rate window. Oldest buckets are evicted first.
+    while (rateBuckets.size > 4096) {
+      const oldest = rateBuckets.keys().next().value;
+      if (oldest === undefined) break;
+      rateBuckets.delete(oldest);
+    }
+  }
   return current.count > RATE_LIMIT;
 }
 const fileForStore = storeId => join(dirname(dataFile), `bookpos-${storeId}.json`);
@@ -152,7 +166,7 @@ const server = http.createServer(async (req, res) => {
     const authorized=isAuthorizedForStore(storeId,supplied);
     if (isRateLimited(req,storeId,authorized,supplied)) { send(req,res,429,{error:'Too many requests. Try again in a minute.'},{'Retry-After':'60'}); return; }
     if(!authorized){send(req,res,401,{error:'Unauthorized for this Store ID'});return;}
-    if(!String(req.headers['content-type']||'').toLowerCase().includes('application/json')){send(req,res,415,{error:'Content-Type must be application/json'});return;}
+    if(String(req.headers['content-type']||'').split(';',1)[0].trim().toLowerCase()!=='application/json'){send(req,res,415,{error:'Content-Type must be application/json'});return;}
     if(!waAccessToken||!waPhoneNumberId||!/^v\d+\.\d+$/.test(waGraphVersion)){
       send(req,res,503,{error:'WhatsApp server configuration is incomplete. Configure the Meta access token, phone number ID and Graph API version.'});return;
     }
@@ -213,7 +227,7 @@ const server = http.createServer(async (req, res) => {
       send(req, res, 200, current, { ETag: `"${current.revision}"` });
       return;
     }
-    if (!String(req.headers['content-type'] || '').toLowerCase().includes('application/json')) { send(req, res, 415, { error: 'Content-Type must be application/json' }); return; }
+    if (String(req.headers['content-type'] || '').split(';', 1)[0].trim().toLowerCase() !== 'application/json') { send(req, res, 415, { error: 'Content-Type must be application/json' }); return; }
     const body = await readBody(req);
     validateSnapshot(body?.snapshot);
     const result = await withStoreWriteLock(storeId, async () => {
