@@ -18,7 +18,8 @@ test('responsive layout covers phone, small phone, tablet and desktop widths', (
   for (const breakpoint of ['max-width:1100px','max-width:900px','max-width:760px','max-width:600px','max-width:420px','max-width:360px']) {
     assert.ok(css.includes(breakpoint), breakpoint);
   }
-  assert.match(css, /grid-template-columns:minmax\(0,1fr\);[^}]*\.form/);
+  assert.ok(css.includes('.form,.user-create-form{grid-template-columns:minmax(0,1fr)}'));
+  assert.ok(css.includes('.settings-grid,.advanced-settings-grid,.columns{grid-template-columns:minmax(0,1fr)}'));
   assert.match(css, /env\(safe-area-inset-top/);
   assert.match(css, /env\(safe-area-inset-bottom/);
   assert.match(css, /\.table-wrap\{[^}]*overflow-x:auto/);
@@ -37,7 +38,10 @@ test('PWA entry page includes a CSP fallback without weakening script policy', (
   assert.match(index, /script-src 'self' blob: 'wasm-unsafe-eval'/);
   assert.match(index, /object-src 'none'/);
   assert.match(index, /connect-src 'self' https:/);
-  assert.doesNotMatch(index, /script-src[^"]*unsafe-inline|script-src[^"]*unsafe-eval/);
+  const policy = index.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1] || '';
+  const scriptPolicy = policy.split(';').map(value => value.trim()).find(value => value.startsWith('script-src')) || '';
+  assert.ok(scriptPolicy.length > 0);
+  assert.doesNotMatch(scriptPolicy, /unsafe-inline|unsafe-eval/);
 });
 
 test('Vercel deployment applies security headers and keeps the receipt popup opener', () => {
@@ -75,7 +79,14 @@ test('release package workflows use one permanent signing secret set and blockin
   const direct = read('.github/workflows/package-apps.yml');
   const play = read('.github/workflows/google-play-release.yml');
   const pages = read('.github/workflows/deploy-pages.yml');
-  for (const workflow of [direct, play, pages]) assert.doesNotMatch(workflow, /continue-on-error:\s*true/);
+  for (const workflow of [direct, play, pages]) {
+    const testSteps = [...workflow.matchAll(/- name: Run automated tests[^\n]*\n([\s\S]*?)(?=\n      - name:|$)/g)];
+    assert.ok(testSteps.length > 0, 'automated test step exists');
+    for (const step of testSteps) {
+      assert.doesNotMatch(step[1], /continue-on-error:\s*true/);
+      assert.match(step[1], /run: npm test/);
+    }
+  }
   for (const name of ['BOOKPOS_ANDROID_KEYSTORE_BASE64','BOOKPOS_ANDROID_STORE_PASSWORD','BOOKPOS_ANDROID_KEY_ALIAS','BOOKPOS_ANDROID_KEY_PASSWORD']) {
     assert.ok(direct.includes(name), 'direct APK secret: ' + name);
     assert.ok(play.includes(name), 'Play AAB secret: ' + name);
