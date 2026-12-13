@@ -35,6 +35,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Run automated tests
+        run: npm test
       - name: Rotate the service-worker cache for this deployment
         shell: bash
         run: |
@@ -56,8 +58,6 @@ jobs:
               raise SystemExit("Could not rotate the BookPOS service-worker cache name")
           path.write_text(text, encoding="utf-8")
           PY
-      - name: Run automated tests
-        run: npm test
       - name: Build GitHub Pages production site
         run: npm run build
       - name: Configure GitHub Pages
