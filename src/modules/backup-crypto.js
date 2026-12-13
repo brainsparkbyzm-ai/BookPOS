@@ -4,6 +4,8 @@ const ITERATIONS = 310000;
 const MIN_PASSWORD_LENGTH = 12;
 const MAX_PASSWORD_LENGTH = 256;
 const MAX_BACKUP_BYTES = 48 * 1024 * 1024;
+const MAX_CIPHERTEXT_BYTES = MAX_BACKUP_BYTES + 16; // AES-GCM authentication tag
+const MAX_BASE64_FIELD_LENGTH = Math.ceil(MAX_CIPHERTEXT_BYTES / 3) * 4;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
 
@@ -25,7 +27,7 @@ function toBase64(bytes) {
 }
 
 function fromBase64(value, expectedLength, label) {
-  if (typeof value !== 'string' || value.length > 64 * 1024 * 1024 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
+  if (typeof value !== 'string' || value.length > MAX_BASE64_FIELD_LENGTH || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
     throw new Error(`Encrypted backup has an invalid ${label} field.`);
   }
   let binary;
@@ -93,6 +95,7 @@ export async function decryptBackup(envelope, password) {
   const iv = fromBase64(envelope.iv, 12, 'initialization vector');
   const ciphertext = fromBase64(envelope.ciphertext, undefined, 'ciphertext');
   if (ciphertext.length < 16) throw new Error('Encrypted backup is incomplete or damaged.');
+  if (ciphertext.length > MAX_CIPHERTEXT_BYTES) throw new Error('Encrypted backup exceeds the 48 MB safety limit.');
   const key = await deriveKey(value, salt, 'decrypt');
   let plaintext;
   try {
