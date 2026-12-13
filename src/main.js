@@ -8,6 +8,7 @@ import {scanWithCamera} from './modules/scanner.js';
 import {validateLedgerEntry, ledgerBalance, ledgerTotals} from './modules/ledger.js';
 import { financialStatements, DEFAULT_ACCOUNTS, createJournal } from './modules/accounting.js';
 import { calculateReportSummary, filterReportRows } from './modules/reports.js';
+import { calculatePaymentSettlement } from './modules/payments.js';
 import { hashPassword, verifyPassword, createSession, readSession, restoreSession, touchSession, clearSession, canAccessView, ROLE_LABELS, getLoginLockout, recordFailedLogin, clearLoginFailures, SESSION_IDLE_TIMEOUT_MS } from './modules/auth.js';
 import { syncWithServer } from './modules/sync.js';
 import { summarizeCustomerAccount, summarizeSupplierAccount, getUnledgeredCustomerReturns } from './modules/people.js';
@@ -583,8 +584,8 @@ function posPage(){
 <input id="customerName" list="knownCustomers" maxlength="100" autocomplete="name" value="${esc(state.customers.find(c=>c.id===cartCustomer)?.name||'')}" placeholder="Enter customer name (optional)">
 <datalist id="knownCustomers">${state.customers.map(c=>`<option value="${esc(c.name)}"></option>`).join('')}</datalist>
 </label>
-</div><div class="bill-line"><span>Subtotal (tax included)</span><b id="subtotal">${fmt(subtotal())}</b></div><label class="discount">Discount (%)<input id="discount" type="number" min="0" max="100" step=".01" value="${cartDiscount}"></label><div class="bill-line"><span>Discount amount</span><b id="discountAmount">${fmt(0)}</b></div><div class="bill-line"><span>Included tax</span><b id="tax">${fmt(calculateBill(subtotal(),0,settings().taxRate).tax)}</b></div><label>Payment status<select id="paymentStatus"><option value="paid" ${cartPaymentStatus==='paid'?'selected':''}>Paid in full</option><option value="partial" ${cartPaymentStatus==='partial'?'selected':''}>Part payment</option><option value="credit" ${cartPaymentStatus==='credit'?'selected':''}>Credit sale (pay later)</option></select></label><label id="partialPaymentWrap" ${cartPaymentStatus==='partial'?'':'hidden'}>Amount received now<input id="amountPaid" type="number" min="0.01" step="0.01" value="${cartAmountPaid||''}" placeholder="Amount received"></label><label>Payment method<select id="payment"><option ${cartPayment==='Cash'?'selected':''}>Cash</option><option ${cartPayment==='Card'?'selected':''}>Card</option><option ${cartPayment==='Bank transfer'?'selected':''}>Bank transfer</option><option ${cartPayment==='Other'?'selected':''}>Other</option></select></label><div class="bill-line total"><span>Total payable</span><strong id="total">${fmt(subtotal())}</strong></div><button class="primary full checkout-button" id="finish">Complete sale & print receipt <span>→</span></button></div></div></section>`);
- const f=document.querySelector('#find');f.oninput=()=>document.querySelector('#matches').innerHTML=matches(f.value);document.querySelector('#matches').onclick=e=>{const b=e.target.closest('[data-add]');if(b)addCart(b.dataset.add);};document.querySelector('#clear').onclick=()=>{cart=[];cartDiscount=0;cartPayment='Cash';cartPaymentStatus='paid';cartAmountPaid=0;cartCashTendered=0;cartCustomer='';render();};document.querySelector('#discount').oninput=e=>{cartDiscount=num(e.target.value);updateBill();};document.querySelector('#payment').onchange=e=>{cartPayment=e.target.value;};document.querySelector('#paymentStatus').onchange=e=>{cartPaymentStatus=e.target.value;document.querySelector('#partialPaymentWrap').hidden=cartPaymentStatus!=='partial';};document.querySelector('#amountPaid')?.addEventListener('input',e=>{cartAmountPaid=num(e.target.value);});document.querySelector('#customerName').oninput=e=>{const match=findCustomerByName(e.target.value,state.customers);cartCustomer=match?.id||'';};document.querySelector('#finish').onclick=finishSale;document.querySelector('#cam').onclick=startPosCameraScanner;updateBill();document.querySelector('#cart').onclick=e=>{const q=e.target.closest('[data-q]'),r=e.target.closest('[data-rm]');if(q){const x=cart.find(x=>x.bookId===q.dataset.q),book=state.books.find(b=>b.id===q.dataset.q);const next=x.qty+num(q.dataset.delta);if(next>book.stock){alert('Not enough stock.');return;}x.qty=Math.max(1,next);render();}if(r){cart=cart.filter(x=>x.bookId!==r.dataset.rm);render();}};
+</div><div class="bill-line"><span>Subtotal (tax included)</span><b id="subtotal">${fmt(subtotal())}</b></div><label class="discount">Discount (%)<input id="discount" type="number" min="0" max="100" step=".01" value="${cartDiscount}"></label><div class="bill-line"><span>Discount amount</span><b id="discountAmount">${fmt(0)}</b></div><div class="bill-line"><span>Included tax</span><b id="tax">${fmt(calculateBill(subtotal(),0,settings().taxRate).tax)}</b></div><label>Payment status<select id="paymentStatus"><option value="paid" ${cartPaymentStatus==='paid'?'selected':''}>Paid in full</option><option value="partial" ${cartPaymentStatus==='partial'?'selected':''}>Part payment</option><option value="credit" ${cartPaymentStatus==='credit'?'selected':''}>Credit sale (pay later)</option></select></label><label id="partialPaymentWrap" ${cartPaymentStatus==='partial'?'':'hidden'}>Amount received now<input id="amountPaid" type="number" min="0.01" step="0.01" value="${cartAmountPaid||''}" placeholder="Amount received"></label><label>Payment method<select id="payment"><option ${cartPayment==='Cash'?'selected':''}>Cash</option><option ${cartPayment==='Card'?'selected':''}>Card</option><option ${cartPayment==='Bank transfer'?'selected':''}>Bank transfer</option><option ${cartPayment==='Other'?'selected':''}>Other</option></select></label><label id="cashTenderWrap" ${cartPayment==='Cash'&&cartPaymentStatus!=='credit'?'':'hidden'}>Cash tendered<input id="cashTendered" type="number" min="0.01" step="0.01" value="${cartCashTendered||''}" placeholder="Leave blank for exact amount"></label><div class="bill-line" id="changeDueRow" ${cartPayment==='Cash'&&cartPaymentStatus!=='credit'?'':'hidden'}><span>Change due</span><b id="changeDuePreview">${fmt(0)}</b></div><div class="bill-line total"><span>Total payable</span><strong id="total">${fmt(subtotal())}</strong></div><button class="primary full checkout-button" id="finish">Complete sale & print receipt <span>→</span></button></div></div></section>`);
+ const f=document.querySelector('#find');f.oninput=()=>document.querySelector('#matches').innerHTML=matches(f.value);document.querySelector('#matches').onclick=e=>{const b=e.target.closest('[data-add]');if(b)addCart(b.dataset.add);};document.querySelector('#clear').onclick=()=>{cart=[];cartDiscount=0;cartPayment='Cash';cartPaymentStatus='paid';cartAmountPaid=0;cartCashTendered=0;cartCustomer='';render();};document.querySelector('#discount').oninput=e=>{cartDiscount=num(e.target.value);updateBill();};document.querySelector('#payment').onchange=e=>{cartPayment=e.target.value;if(cartPayment!=='Cash'){cartCashTendered=0;document.querySelector('#cashTendered').value='';}updateBill();};document.querySelector('#paymentStatus').onchange=e=>{cartPaymentStatus=e.target.value;document.querySelector('#partialPaymentWrap').hidden=cartPaymentStatus!=='partial';if(cartPaymentStatus==='credit'){cartCashTendered=0;document.querySelector('#cashTendered').value='';}updateBill();};document.querySelector('#amountPaid')?.addEventListener('input',e=>{cartAmountPaid=num(e.target.value);updateBill();});document.querySelector('#cashTendered')?.addEventListener('input',e=>{cartCashTendered=e.target.value===''?0:num(e.target.value);updateBill();});document.querySelector('#customerName').oninput=e=>{const match=findCustomerByName(e.target.value,state.customers);cartCustomer=match?.id||'';};document.querySelector('#finish').onclick=finishSale;document.querySelector('#cam').onclick=startPosCameraScanner;updateBill();document.querySelector('#cart').onclick=e=>{const q=e.target.closest('[data-q]'),r=e.target.closest('[data-rm]');if(q){const x=cart.find(x=>x.bookId===q.dataset.q),book=state.books.find(b=>b.id===q.dataset.q);const next=x.qty+num(q.dataset.delta);if(next>book.stock){alert('Not enough stock.');return;}x.qty=Math.max(1,next);render();}if(r){cart=cart.filter(x=>x.bookId!==r.dataset.rm);render();}};
 }
 function findCustomerByName(name, customers=[]){
  const normalized=String(name??'').trim().toLowerCase();
@@ -622,6 +623,22 @@ function updateBill(){
  document.querySelector('#discountAmount').textContent=fmt(totals.discount);
  document.querySelector('#tax').textContent=fmt(totals.tax);
  document.querySelector('#total').textContent=fmt(totals.total);
+ const paymentStatus=document.querySelector('#paymentStatus')?.value||cartPaymentStatus;
+ const paymentMethod=document.querySelector('#payment')?.value||cartPayment;
+ const isCash=paymentMethod==='Cash'&&paymentStatus!=='credit';
+ const cashWrap=document.querySelector('#cashTenderWrap');
+ const changeRow=document.querySelector('#changeDueRow');
+ if(cashWrap)cashWrap.hidden=!isCash;
+ if(changeRow)changeRow.hidden=!isCash;
+ const changePreview=document.querySelector('#changeDuePreview');
+ if(changePreview){
+  const amountApplied=paymentStatus==='paid'?totals.total:paymentStatus==='credit'?0:num(document.querySelector('#amountPaid')?.value);
+  const tenderInput=document.querySelector('#cashTendered');
+  const tenderText=tenderInput?.value?.trim()||'';
+  const tendered=tenderText===''?amountApplied:Number(tenderText);
+  const change=Number.isFinite(tendered)?Math.round((Math.max(0,tendered-amountApplied)+Number.EPSILON)*100)/100:0;
+  changePreview.textContent=fmt(change);
+ }
 }
 async function finishSale(){
  if(!cart.length){alert('Add a book first.');return;}
@@ -634,10 +651,18 @@ async function finishSale(){
  const selectedCustomer=state.customers.find(customer=>customer.id===cartCustomer)||findCustomerByName(document.querySelector('#customerName')?.value,state.customers);
  const typedCustomerName=(document.querySelector('#customerName')?.value||selectedCustomer?.name||'').trim();
  if(paymentStatus!=='paid'&&!typedCustomerName){alert('Enter a customer name for credit or part-payment sales.');return;}
- const amountPaid=paymentStatus==='paid'?total:paymentStatus==='credit'?0:num(document.querySelector('#amountPaid')?.value);const amountTendered=paymentStatus==='paid'&&paymentMethod==='Cash'?total:amountPaid;const changeDue=0;
- if(paymentStatus==='partial'&&(!Number.isFinite(amountPaid)||amountPaid<=0||amountPaid>=total)){alert('Enter an amount received that is greater than zero and less than the invoice total.');return;}
- cartAmountPaid=amountPaid;cartCashTendered=amountTendered;
- const sale={id:id('SALE'),invoice:'INV-'+Date.now().toString().slice(-9),date:today(),time:new Date().toLocaleTimeString(),cashierId:currentUser?.id||'',cashierName:currentUser?.name||currentUser?.username||'Not recorded',cashierUsername:currentUser?.username||'',cashierRole:currentUser?.role||'',customerId:selectedCustomer?.id||'',customerName:typedCustomerName||'Walk-in Customer',items:cart.map(x=>({...x})),subtotal:sub,discount,discountRate,tax,total,netSubtotal:totals.netSubtotal,netDiscount:totals.netDiscount,taxRate:totals.rate,taxInclusive:true,cost,profit:totals.revenue-cost,paymentMethod,paymentStatus,amountPaid,amountTendered,changeDue,balanceDue:Math.max(0,total-amountPaid),returned:false};
+ let settlement;
+ try{
+  settlement=calculatePaymentSettlement({
+   total,paymentStatus,paymentMethod,
+   amountPaidInput:document.querySelector('#amountPaid')?.value,
+   cashTenderedInput:document.querySelector('#cashTendered')?.value
+  });
+ }catch(paymentError){alert(paymentError.message);return;}
+ const {amountPaid,amountTendered,changeDue,balanceDue}=settlement;
+ cartAmountPaid=amountPaid;
+ cartCashTendered=paymentMethod==='Cash'&&paymentStatus!=='credit'?amountTendered:0;
+ const sale={id:id('SALE'),invoice:'INV-'+Date.now().toString().slice(-9),date:today(),time:new Date().toLocaleTimeString(),cashierId:currentUser?.id||'',cashierName:currentUser?.name||currentUser?.username||'Not recorded',cashierUsername:currentUser?.username||'',cashierRole:currentUser?.role||'',customerId:selectedCustomer?.id||'',customerName:typedCustomerName||'Walk-in Customer',items:cart.map(x=>({...x})),subtotal:sub,discount,discountRate,tax,total,netSubtotal:totals.netSubtotal,netDiscount:totals.netDiscount,taxRate:totals.rate,taxInclusive:true,cost,profit:totals.revenue-cost,paymentMethod,paymentStatus,amountPaid,amountTendered,changeDue,balanceDue,returned:false};
  // Open the browser print window before any IndexedDB await so Chrome does not
  // block it as a popup after checkout has completed.
  const receiptWindow=prepareReceiptWindow();
