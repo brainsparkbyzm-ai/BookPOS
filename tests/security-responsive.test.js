@@ -99,6 +99,15 @@ test('release package workflows use one permanent signing secret set and blockin
   assert.match(play, /@capacitor\/android@9\.2\.0/);
   assert.match(direct, /electron@45\.7\.0/);
   assert.match(direct, /electron-builder@26\.18\.0/);
+  const releaseStart = direct.indexOf('      - name: Publish GitHub Release');
+  const signedAndroidStart = direct.indexOf('      - name: Publish signed Android direct-download APK');
+  const playReleaseStart = direct.indexOf('      - name: Publish Play Store App Bundle');
+  assert.ok(releaseStart >= 0 && signedAndroidStart > releaseStart && playReleaseStart > signedAndroidStart);
+  const windowsRelease = direct.slice(releaseStart, signedAndroidStart);
+  assert.doesNotMatch(windowsRelease, /BookPOS-Android/);
+  const signedAndroid = direct.slice(signedAndroidStart, playReleaseStart);
+  assert.match(signedAndroid, /if: \${{ needs\.android-apk\.outputs\.build_mode == 'signed-release' }}/);
+  assert.match(direct, /Android preview APK is debug-signed and is intentionally excluded from public GitHub Releases/);
 });
 
 test('pull request CI builds Android and Windows preview packages after web quality gates', () => {
