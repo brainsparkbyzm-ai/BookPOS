@@ -17,7 +17,7 @@ test('Manrope and DM Sans are loaded for headings and UI text',()=>{
 });
 test('Dashboard overview keeps the streamlined welcome, quick actions and recent billing',()=>{
   const start=main.indexOf('function dashboard(){');
-  const end=main.indexOf('\\nfunction ',start+20);
+  const end=main.indexOf('function ',start+20);
   const page=main.slice(start,end);
   assert.ok(start>=0&&end>start);
   for(const item of ['YOUR STORE AT A GLANCE','Start a Sale','Add Product','Returns & Refunds','Recent Billing Transactions']) assert.ok(page.includes(item),item);
