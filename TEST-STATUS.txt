@@ -1,6 +1,6 @@
 BookPOS v1.2.9 automated verification status
 
-Automated tests: 169 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
+Automated tests: 172 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
 Production build: passed (npm run build, GitHub Actions).
 
 Current automated coverage includes:
@@ -10,15 +10,20 @@ Current automated coverage includes:
 - Report range boundaries cover 7 days, 30 days, 90 days, year-to-date and all-time selections.
 - Reports summary cards and CSV export use the same calculated totals.
 - Cash tendered is tracked separately from the invoice amount applied; change due and outstanding balance are calculated and saved.
-- Cash overpayment is validated; partial cash, card/bank and credit settlements have regression tests.
+- Cash overpayment, partial cash, card/bank and credit settlements have regression tests.
+- Database validation checks paid, credit and partial settlement consistency, cash tender, change and remaining balance; legacy sale records remain accepted.
 - Browser receipt preview is tested for 58mm and 80mm layouts, tax-inclusive totals, payment details and print invocation.
 - ESC/POS receipt headings and store identity text are constrained to 58mm/80mm printer columns.
+- Customer and supplier accounts cover lifetime totals, receipts, returns, credit notes, payables, receivables and legacy account histories.
+- Backup export uses a consistent readonly transaction; restore/erase download a pre-change safety backup; backup validation rejects malformed records and duplicate IDs.
+- Cloud sync covers merge conflicts, append-only transaction protection, local token exclusion, per-store authentication, CORS, revision conflicts and rate limiting.
 - Dashboard overview, sidebar navigation, scanner configuration, release version and service-worker cache checks.
 
 Manual deployment verification still required:
 - Physical 58mm/80mm printer output, paper feed and printer-specific alignment.
 - Camera/scanner operation on target phones, tablets and PCs.
 - Browser workflows on target devices and production HTTPS hosting.
-- Multi-device sync between real devices and the deployed sync server.
+- A real sync VPS/domain must be provisioned and configured before live multi-device sync can be validated.
+- Back up the deployed sync-server volume and rehearse recovery on a separate test environment.
 
 The automated test suite and production build do not replace these device and deployment checks.
