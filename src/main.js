@@ -7,6 +7,7 @@ import {receipt,prepareReceiptWindow,printLabel,normalizeReceiptWebsite} from '.
 import {scanWithCamera} from './modules/scanner.js';
 import {validateLedgerEntry, ledgerBalance, ledgerTotals} from './modules/ledger.js';
 import { financialStatements, DEFAULT_ACCOUNTS, createJournal } from './modules/accounting.js';
+import { calculateReportSummary, filterReportRows } from './modules/reports.js';
 import { hashPassword, verifyPassword, createSession, readSession, restoreSession, touchSession, clearSession, canAccessView, ROLE_LABELS, getLoginLockout, recordFailedLogin, clearLoginFailures, SESSION_IDLE_TIMEOUT_MS } from './modules/auth.js';
 import { syncWithServer } from './modules/sync.js';
 import { summarizeCustomerAccount, summarizeSupplierAccount, getUnledgeredCustomerReturns } from './modules/people.js';
@@ -1632,22 +1633,13 @@ function purchasesPage(){suppliersPurchasesPage();}
 function reportsPage(){
  const range=window.bookposReportRange||'30';
  const now=new Date();now.setHours(12,0,0,0);
- const start=new Date(now);
- if(range==='7')start.setDate(start.getDate()-6);
- else if(range==='30')start.setDate(start.getDate()-29);
- else if(range==='90')start.setDate(start.getDate()-89);
- else if(range==='year')start.setMonth(0,1);
- const inRange=date=>range==='all'||(date&&new Date(`${date}T12:00:00`)>=start&&new Date(`${date}T12:00:00`)<=now);
- const sales=state.sales.filter(row=>inRange(row.date));
- const returns=state.returns.filter(row=>inRange(row.date));
- const expenses=state.expenses.filter(row=>inRange(row.date));
- const purchases=state.purchases.filter(row=>inRange(row.date));
- const revenue=sum(sales,row=>num(row.total)-num(row.tax))-sum(returns,row=>num(row.total)-num(row.tax));
- const taxTotal=sum(sales,row=>num(row.tax))-sum(returns,row=>num(row.tax));
- const discountTotal=sum(sales,row=>num(row.discount))-sum(returns,row=>num(row.discount||0));
- const cogs=sum(sales,row=>num(row.cost))-sum(returns,row=>num(row.cost));
- const gross=revenue-cogs,expenseTotal=sum(expenses,row=>num(row.amount)),net=gross-expenseTotal;
- const purchaseTotal=sum(purchases,row=>num(row.total??num(row.qty)*num(row.unitCost)));
+ const sales=filterReportRows(state.sales,range,now);
+ const returns=filterReportRows(state.returns,range,now);
+ const expenses=filterReportRows(state.expenses,range,now);
+ const purchases=filterReportRows(state.purchases,range,now);
+ const summary=calculateReportSummary({sales,returns,expenses,purchases,books:state.books});
+ const {revenue,taxTotal,discountTotal,cogs,gross,expenseTotal,net,purchaseTotal,totalSales,totalReturns,stockValue}=summary;
+ const balances=ledgerTotals(state.ledger);
  const productSales=new Map();
  for(const sale of sales){for(const item of sale.items||[]){const key=item.bookId||item.code||item.name;const row=productSales.get(key)||{name:item.name||key,qty:0,revenue:0};row.qty+=num(item.qty);row.revenue+=num(item.qty)*num(item.price);productSales.set(key,row);}}
  const topProducts=[...productSales.values()].sort((a,b)=>b.qty-a.qty).slice(0,8);
@@ -1660,23 +1652,23 @@ function reportsPage(){
  <section class="metrics">${card('Net sales',fmt(revenue),`${sales.length} invoices · after tax`,'↗','green')}${card('Gross profit',fmt(gross),'Net sales less recorded COGS','◈','sage')}${card('Operating expenses',fmt(expenseTotal),`${expenses.length} expense records`,'↘','warning')}${card('Net operating profit',fmt(net),'Gross profit less expenses','∑','brass')}</section>
 <section class="metrics">${card('Tax collected',fmt(taxTotal),'Included tax on sales','↗','sage')}${card('Discounts granted',fmt(discountTotal),'Customer discounts','%','warning')}</section>
  <section class="metrics">
-${card('Total sales',fmt(sum(sales,row=>num(row.total))),'Recorded invoice totals','S','green')}
-${card('Total returns',fmt(sum(returns,row=>num(row.total))),'Returned sales','R','warning')}
+${card('Total sales',fmt(totalSales),'Recorded invoice totals','S','green')}
+${card('Total returns',fmt(totalReturns),'Returned sales','R','warning')}
 ${card('Purchases',fmt(purchaseTotal),'Supplier purchases','P','sage')}
 ${card('Cost of goods sold',fmt(cogs),'Recorded product cost','C','sage')}
-${card('Customer receivables',fmt(ledgerTotals(state.ledger).customerDue),'Outstanding balances','D','warning')}
-${card('Supplier payables',fmt(ledgerTotals(state.ledger).supplierDue),'Outstanding balances','D','warning')}
-${card('Stock value',fmt(sum(state.books,row=>num(row.stock)*num(row.cost))),'Current inventory cost','V','brass')}
+${card('Customer receivables',fmt(balances.customerDue),'Outstanding balances','D','warning')}
+${card('Supplier payables',fmt(balances.supplierDue),'Outstanding balances','D','warning')}
+${card('Stock value',fmt(stockValue),'Current inventory cost','V','brass')}
 </section>
- <section class="dashboard-grid"><section class="panel"><div class="panel-head"><div><span class="section-eyebrow">SALES ACTIVITY</span><h3>Last 7 days</h3><p>Daily totals from recorded invoices</p></div><b>${fmt(sum(salesTrend,row=>row.total))}</b></div>${salesTrendChart()}</section><section class="panel"><div class="panel-head"><div><span class="section-eyebrow">PURCHASING</span><h3>Stock received</h3><p>${purchases.length} purchase records in selected period</p></div></div><div class="statement-row"><span>Purchase total</span><b>${fmt(purchaseTotal)}</b></div><div class="statement-row"><span>Supplier payments due</span><b>${fmt(ledgerTotals(state.ledger).supplierDue)}</b></div><div class="statement-row"><span>Customer receivables</span><b>${fmt(ledgerTotals(state.ledger).customerDue)}</b></div><button class="link" data-go="accounting">Open financial statements →</button></section></section>
+ <section class="dashboard-grid"><section class="panel"><div class="panel-head"><div><span class="section-eyebrow">SALES ACTIVITY</span><h3>Last 7 days</h3><p>Daily totals from recorded invoices</p></div><b>${fmt(sum(salesTrend,row=>row.total))}</b></div>${salesTrendChart()}</section><section class="panel"><div class="panel-head"><div><span class="section-eyebrow">PURCHASING</span><h3>Stock received</h3><p>${purchases.length} purchase records in selected period</p></div></div><div class="statement-row"><span>Purchase total</span><b>${fmt(purchaseTotal)}</b></div><div class="statement-row"><span>Supplier payments due</span><b>${fmt(balances.supplierDue)}</b></div><div class="statement-row"><span>Customer receivables</span><b>${fmt(balances.customerDue)}</b></div><button class="link" data-go="accounting">Open financial statements →</button></section></section>
  <section class="dashboard-grid"><section class="panel"><div class="panel-head"><div><span class="section-eyebrow">PRODUCT PERFORMANCE</span><h3>Top-selling products</h3><p>Units and sales value during the selected period</p></div></div>${topProducts.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th>Units sold</th><th>Sales value</th></tr></thead><tbody>${topProducts.map(row=>`<tr><td><b>${esc(row.name)}</b></td><td>${row.qty}</td><td>${fmt(row.revenue)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No product sales in this period.</div>'}</section>
  <section class="panel"><div class="panel-head"><div><span class="section-eyebrow">STOCK HEALTH</span><h3>Low-stock and out-of-stock</h3><p>Current inventory requiring attention</p></div><span class="count">${lowStock.length}</span></div>${lowStock.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>On hand</th><th>Value</th></tr></thead><tbody>${lowStock.map(row=>`<tr><td><b>${esc(row.name)}</b></td><td>${esc(row.category||'Other')}</td><td class="${num(row.stock)<=0?'negative':'warning-text'}">${num(row.stock)}</td><td>${fmt(num(row.stock)*num(row.cost))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No products at or below five units.</div>'}</section></section>
- <section class="panel"><div class="panel-head"><div><span class="section-eyebrow">INVENTORY VALUATION</span><h3>Stock by category</h3><p>Current on-hand units × recorded average cost</p></div><b>${fmt(sum(state.books,row=>num(row.stock)*num(row.cost)))}</b></div>${stockRows.length?`<div class="table-wrap"><table><thead><tr><th>Category</th><th>Products</th><th>Units on hand</th><th>Stock value</th></tr></thead><tbody>${stockRows.map(row=>`<tr><td><b>${esc(row.category)}</b></td><td>${row.products}</td><td>${row.units}</td><td>${fmt(row.value)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Add products to see inventory valuation.</div>'}</section>
+ <section class="panel"><div class="panel-head"><div><span class="section-eyebrow">INVENTORY VALUATION</span><h3>Stock by category</h3><p>Current on-hand units × recorded average cost</p></div><b>${fmt(stockValue)}</b></div>${stockRows.length?`<div class="table-wrap"><table><thead><tr><th>Category</th><th>Products</th><th>Units on hand</th><th>Stock value</th></tr></thead><tbody>${stockRows.map(row=>`<tr><td><b>${esc(row.category)}</b></td><td>${row.products}</td><td>${row.units}</td><td>${fmt(row.value)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Add products to see inventory valuation.</div>'}</section>
  <section class="panel"><div class="panel-head"><div><span class="section-eyebrow">TRANSACTION REGISTER</span><h3>Sales in selected period</h3><p>${sales.length} invoices · ${returns.length} returns · ${expenses.length} expenses</p></div><button class="secondary" id="accountingLink">Open double-entry accounting →</button></div>${salesTable(sales)}</section>`);
  document.querySelector('#reportRange').onchange=event=>{window.bookposReportRange=event.target.value;reportsPage();};
  document.querySelector('#accountingLink').onclick=()=>go('accounting');
  document.querySelector('#exportAdvanced').onclick=()=>download(`bookpos-advanced-report-${today()}.csv`,csv([
-  ['Report','Value'],['Period',range],['Total sales',sum(sales,row=>num(row.total))],['Total returns',sum(returns,row=>num(row.total))],['Stock value',sum(state.books,row=>num(row.stock)*num(row.cost))],['Net sales',revenue],['Tax collected',taxTotal],['Discounts granted',discountTotal],['COGS',cogs],['Gross profit',gross],['Expenses',expenseTotal],['Net operating profit',net],['Purchases',purchaseTotal],['Customer receivables',ledgerTotals(state.ledger).customerDue],['Supplier payables',ledgerTotals(state.ledger).supplierDue],['Supplier receivables',ledgerTotals(state.ledger).supplierReceivable||0],[],['Top product','Units','Sales value'],...topProducts.map(row=>[row.name,row.qty,row.revenue]),[],['Inventory category','Products','Units','Value'],...stockRows.map(row=>[row.category,row.products,row.units,row.value]),[],['Low stock product','Category','On hand','Value'],...lowStock.map(row=>[row.name,row.category||'Other',row.stock,num(row.stock)*num(row.cost)])
+  ['Report','Value'],['Period',range],['Total sales',totalSales],['Total returns',totalReturns],['Stock value',stockValue],['Net sales',revenue],['Tax collected',taxTotal],['Discounts granted',discountTotal],['COGS',cogs],['Gross profit',gross],['Expenses',expenseTotal],['Net operating profit',net],['Purchases',purchaseTotal],['Customer receivables',balances.customerDue],['Supplier payables',balances.supplierDue],['Supplier receivables',balances.supplierReceivable||0],[],['Top product','Units','Sales value'],...topProducts.map(row=>[row.name,row.qty,row.revenue]),[],['Inventory category','Products','Units','Value'],...stockRows.map(row=>[row.category,row.products,row.units,row.value]),[],['Low stock product','Category','On hand','Value'],...lowStock.map(row=>[row.name,row.category||'Other',row.stock,num(row.stock)*num(row.cost)])
  ]),'text/csv');
  bindGo();
 }
