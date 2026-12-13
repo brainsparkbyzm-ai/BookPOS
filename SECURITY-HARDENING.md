@@ -43,7 +43,7 @@ BookPOS stores records in IndexedDB on each device. The database is not encrypte
 
 ## Release controls
 - Web, desktop and Android package workflows require automated tests and production builds to pass.
-- Pull-request packaging creates preview/debug artifacts only. Public APK and Play releases use a permanent private signing key stored in GitHub Actions secrets.
+- Pull-request packaging creates preview/debug artifacts only. Debug-signed APKs are explicitly excluded from public GitHub Releases; public Android APK/AAB assets are published only when the permanent private keystore secrets are configured. The Windows installer remains unsigned until a code-signing certificate is configured.
 - A debug APK is for evaluation only and must not be presented as a production release.
 - Verify signed artifacts, update-over-install, permissions, printers and backup/restore on real devices before launch.
 
