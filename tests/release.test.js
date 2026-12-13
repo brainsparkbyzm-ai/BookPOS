@@ -27,6 +27,17 @@ test('GitHub Pages tests run before the workflow rotates the service-worker cach
   assert.ok(workflow.indexOf('Rotate the service-worker cache for this deployment') < workflow.indexOf('Build GitHub Pages production site'));
 });
 
+test('official downloads page keeps Windows release and Android preview/signing status separate', () => {
+  const page = read('public/download.html');
+  assert.match(page, /releases\\?per_page=20/);
+  assert.match(page, /actions\\/workflows\\/package-apps\\.yml/);
+  assert.match(page, /debug-signed/);
+  assert.match(page, /signing setup guide/);
+  assert.match(page, /BookPOS-Windows-Setup/);
+  assert.match(page, /BookPOS-Windows-Portable/);
+  assert.match(page, /data\\.signed/);
+});
+
 test('Vite build splits scanner and barcode libraries into separate chunks', () => {
   const config = read('vite.config.js');
   assert.match(config, /manualChunks/);
