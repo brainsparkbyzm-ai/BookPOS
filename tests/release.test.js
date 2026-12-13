@@ -15,10 +15,10 @@ test('release metadata and service-worker cache agree with package.json', () => 
 
 test('native release version bump updates the visible app title and PWA cache key', () => {
   const script = read('scripts/set-release-version.mjs');
-  assert.match(script, /BookPOS v\\$\\{version\\} — Smart Bookstore System/);
-  assert.match(script, /bookpos-v\\$\\{version\\.replaceAll\\('\\.', ''\\)\\}/);
+  assert.ok(script.includes('<title>BookPOS v${version} — Smart Bookstore System</title>'));
+  assert.ok(script.includes("bookpos-v${version.replaceAll('.', '')}"));
   const workflow = read('.github/workflows/package-apps.yml');
-  assert.equal((workflow.match(/node scripts\\/set-release-version\\.mjs/g) || []).length, 2);
+  assert.equal(workflow.split('node scripts/set-release-version.mjs').length - 1, 2);
 });
 
 test('GitHub Pages tests run before the workflow rotates the service-worker cache key', () => {
