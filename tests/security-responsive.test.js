@@ -40,7 +40,7 @@ test('PWA entry page includes a CSP fallback without weakening script policy', (
   assert.match(index, /connect-src 'self' https:/);
   const policy = index.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1] || '';
   const scriptPolicy = policy.split(';').map(value => value.trim()).find(value => value.startsWith('script-src')) || '';
-  const scriptTokens = scriptPolicy.split(/\\s+/).slice(1);
+  const scriptTokens = scriptPolicy.split(/\s+/).slice(1);
   assert.equal(scriptTokens.includes("'unsafe-inline'"), false);
   assert.equal(scriptTokens.includes("'unsafe-eval'"), false);
 });
