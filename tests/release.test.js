@@ -13,6 +13,20 @@ test('release metadata and service-worker cache agree with package.json', () => 
   assert.match(read('public/sw.js'), new RegExp('bookpos-v' + cacheVersion));
 });
 
+test('native release version bump updates the visible app title and PWA cache key', () => {
+  const script = read('scripts/set-release-version.mjs');
+  assert.match(script, /BookPOS v\\$\\{version\\} — Smart Bookstore System/);
+  assert.match(script, /bookpos-v\\$\\{version\\.replaceAll\\('\\.', ''\\)\\}/);
+  const workflow = read('.github/workflows/package-apps.yml');
+  assert.equal((workflow.match(/node scripts\\/set-release-version\\.mjs/g) || []).length, 2);
+});
+
+test('GitHub Pages tests run before the workflow rotates the service-worker cache key', () => {
+  const workflow = read('.github/workflows/deploy-pages.yml');
+  assert.ok(workflow.indexOf('run: npm test') < workflow.indexOf('Rotate the service-worker cache for this deployment'));
+  assert.ok(workflow.indexOf('Rotate the service-worker cache for this deployment') < workflow.indexOf('Build GitHub Pages production site'));
+});
+
 test('Vite build splits scanner and barcode libraries into separate chunks', () => {
   const config = read('vite.config.js');
   assert.match(config, /manualChunks/);
