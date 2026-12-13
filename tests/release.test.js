@@ -5,11 +5,12 @@ import { join } from 'node:path';
 const root = new URL('..', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
 
-test('release metadata and service-worker cache agree on v1.2.7', () => {
-  assert.match(read('package.json'), /"version": "1\.2\.8"/);
-  assert.match(read('index.html'), /BookPOS v1\.2\.8/);
+test('release metadata and service-worker cache agree with package.json', () => {
+  const version = JSON.parse(read('package.json')).version;
+  const cacheVersion = version.replaceAll('.', '');
+  assert.ok(read('index.html').includes('BookPOS v' + version));
   assert.match(read('manifest.webmanifest'), /BookPOS/);
-  assert.match(read('public/sw.js'), /bookpos-v128/);
+  assert.match(read('public/sw.js'), new RegExp('bookpos-v' + cacheVersion));
 });
 
 test('Vite build splits scanner and barcode libraries into separate chunks', () => {
