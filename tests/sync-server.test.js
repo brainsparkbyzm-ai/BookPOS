@@ -23,6 +23,10 @@ test('self-hosted sync endpoint authenticates, validates, versions and isolates 
   const unauthorized=await fetch(`${base}/api/bookpos/snapshot/STORE-A`,{headers:{'Content-Type':'application/json'}});
   assert.equal(unauthorized.status,401);
   const snapshot={app:'BookPOS',schema:4,exportedAt:new Date().toISOString(),data:{books:[{id:'B1',name:'Book'}],settings:[{id:'main',shopName:'Store'}]}};
+  const invalidMime=await fetch(`${base}/api/bookpos/snapshot/STORE-A`,{method:'PUT',headers:{...headers,'Content-Type':'application/jsonp','If-Match':'*'},body:JSON.stringify({snapshot})});
+  assert.equal(invalidMime.status,415);
+  const waInvalidMime=await fetch(`${base}/api/bookpos/whatsapp/send/STORE-A`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'text/plain'},body:'{}'});
+  assert.equal(waInvalidMime.status,415);
   const created=await fetch(`${base}/api/bookpos/snapshot/STORE-A`,{method:'PUT',headers:{...headers,'If-Match':'*'},body:JSON.stringify({snapshot})});
   assert.equal(created.status,200);
   const get=await fetch(`${base}/api/bookpos/snapshot/STORE-A`,{headers:{Authorization:`Bearer ${token}`}});
