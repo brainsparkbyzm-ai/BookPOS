@@ -49,9 +49,8 @@ jobs:
       - name: Install desktop updater and packager
         run: |
           npm install --save-exact --package-lock=false electron-updater@6.8.12
-          npm install --no-save --package-lock=false electron@latest electron-builder@26
-      - name: Run automated tests (non-blocking; retain test results)
-        continue-on-error: true
+          npm install --no-save --package-lock=false electron@45.7.0 electron-builder@26.18.0
+      - name: Run automated tests
         run: npm test
       - name: Build web application
         run: npm run build
@@ -106,7 +105,7 @@ jobs:
           if [ "$NEXT_PATCH" -le "$PATCH" ]; then NEXT_PATCH=$((PATCH + 1)); fi
           npm version "$MAJOR.$MINOR.$NEXT_PATCH" --no-git-tag-version
       - name: Install Capacitor Android tooling
-        run: npm install --no-save --package-lock=false @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
+        run: npm install --no-save --package-lock=false @capacitor/core@9.2.0 @capacitor/cli@9.2.0 @capacitor/android@9.2.0
       - name: Run automated tests (non-blocking; retain test results)
         continue-on-error: true
         run: npm test
