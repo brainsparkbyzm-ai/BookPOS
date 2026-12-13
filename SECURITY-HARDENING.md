@@ -31,6 +31,13 @@
 - User-controlled receipt text is stripped of C0/C1 control bytes before ESC/POS encoding, preventing product/customer/payment/date text from injecting printer commands.
 - CodeQL security-extended analysis runs for JavaScript/TypeScript and GitHub Actions workflows on pushes, pull requests and a weekly schedule.
 
+## Offline backup protection
+- Settings supports password-protected backup files using PBKDF2-SHA256 (310,000 iterations) and AES-256-GCM with a fresh random salt and 96-bit nonce for every export.
+- Encrypted restores authenticate the ciphertext, reject incorrect passwords or modified files, and download the pre-restore safety copy encrypted with the same passphrase.
+- Older plain JSON backups remain compatible; they are not encrypted and should be stored only in a protected location.
+- The backup passphrase is never saved by BookPOS. A forgotten passphrase cannot be recovered. Keep it separately from the backup file.
+- Encrypted archive input is bounded to reduce memory-exhaustion risk.
+
 ## Important data boundary
 BookPOS stores records in IndexedDB on each device. The database is not encrypted at rest by BookPOS, and local role checks are not a substitute for server authorization. Use full-device encryption, operating-system accounts and physical access controls on shop computers. Keep separate offline backups and restrict access to the sync server's persistent volume. A person with unrestricted access to the browser profile or developer tools can alter local state.
 
