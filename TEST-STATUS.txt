@@ -1,6 +1,6 @@
 BookPOS v1.2.9 automated verification status
 
-Latest automated tests: 192 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
+Latest automated tests: 193 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
 Production web build: passed (npm run build).
 Dependency audit: passed; npm audit reports 0 vulnerabilities.
 Real-browser responsive regression: passed in Chromium against the production preview.
@@ -27,6 +27,8 @@ Security controls verified or present:
 - Sync server tests cover WhatsApp POST CORS preflight, strict JSON media types, proxy-safe per-store quotas, token comparison and a bounded in-memory rate limiter.
 - Thermal receipt regression verifies untrusted product, payment and date/time fields cannot inject ESC/POS control commands.
 - Encrypted backup export/restore tests cover AES-GCM confidentiality, random nonce/salt, wrong password, ciphertext tampering and envelope validation.
+- Release publishing tests verify debug-signed Android preview APKs cannot be attached to public GitHub Releases; signed APK/AAB publication is gated by the permanent signing secrets.
+- Repository ignore rules exclude local Android signing configuration, private signing materials and generated native release output.
 - CodeQL security-extended analysis is configured for JavaScript/TypeScript and GitHub Actions workflows.
 
 Manual / external validation still required:
