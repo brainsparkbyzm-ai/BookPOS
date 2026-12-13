@@ -293,11 +293,15 @@ jobs:
           VERSION: ${{ steps.app_version.outputs.value }}
         run: |
           mkdir -p release-assets
-          cp downloads/android/BookPOS-Android.apk "release-assets/BookPOS-Android-v${VERSION}.apk"
-          cp downloads/android/BookPOS-Android.apk "release-assets/BookPOS-Android.apk"
-          echo "Android signing mode: ${{ needs.android-apk.outputs.build_mode }}" > release-assets/BookPOS-Android-Build-Info.txt
-          if [ -f downloads/android/BookPOS-Android-PlayStore.aab ]; then
-            cp downloads/android/BookPOS-Android-PlayStore.aab "release-assets/BookPOS-Android-PlayStore-v${VERSION}.aab"
+          if [[ "${{ needs.android-apk.outputs.build_mode }}" == "signed-release" ]]; then
+            cp downloads/android/BookPOS-Android.apk "release-assets/BookPOS-Android-v${VERSION}.apk"
+            cp downloads/android/BookPOS-Android.apk "release-assets/BookPOS-Android.apk"
+            echo "Android signing mode: signed-release" > release-assets/BookPOS-Android-Build-Info.txt
+            if [ -f downloads/android/BookPOS-Android-PlayStore.aab ]; then
+              cp downloads/android/BookPOS-Android-PlayStore.aab "release-assets/BookPOS-Android-PlayStore-v${VERSION}.aab"
+            fi
+          else
+            echo "Android preview APK is debug-signed and is intentionally excluded from public GitHub Releases." > release-assets/Android-Preview-Not-Published.txt
           fi
           cp "downloads/windows/BookPOS-${VERSION}-x64.exe" "release-assets/BookPOS-${VERSION}-x64.exe"
           cp "downloads/windows/BookPOS-${VERSION}-x64.exe" "release-assets/BookPOS-Windows-Setup-v${VERSION}.exe"
@@ -313,9 +317,6 @@ jobs:
           name: BookPOS v${{ steps.app_version.outputs.value }}
           generate_release_notes: true
           files: |
-            release-assets/BookPOS-Android-v${{ steps.app_version.outputs.value }}.apk
-            release-assets/BookPOS-Android.apk
-            release-assets/BookPOS-Android-Build-Info.txt
             release-assets/BookPOS-${{ steps.app_version.outputs.value }}-x64.exe
             release-assets/BookPOS-${{ steps.app_version.outputs.value }}-x64.exe.blockmap
             release-assets/latest.yml
@@ -326,8 +327,20 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Publish signed Android direct-download APK
+        if: ${{ needs.android-apk.outputs.build_mode == 'signed-release' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.app_version.outputs.value }}
+          files: |
+            release-assets/BookPOS-Android-v${{ steps.app_version.outputs.value }}.apk
+            release-assets/BookPOS-Android.apk
+            release-assets/BookPOS-Android-Build-Info.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Publish Play Store App Bundle
-        if: ${{ hashFiles('release-assets/*.aab') != '' }}
+        if: ${{ needs.android-apk.outputs.build_mode == 'signed-release' && hashFiles('release-assets/*.aab') != '' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.app_version.outputs.value }}
