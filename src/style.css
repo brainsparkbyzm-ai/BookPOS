@@ -1566,3 +1566,30 @@ button,a,input,select,textarea{touch-action:manipulation}
   html:focus-within{scroll-behavior:auto}
 }
 
+
+
+/* Mobile touch ergonomics: prevent iOS focus zoom and keep tap targets usable. */
+@media(max-width:760px){
+  .form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+  .form select,
+  .form textarea,
+  .checkout input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+  .checkout select,
+  .checkout textarea,
+  .search,
+  .global-search input{
+    min-height:44px!important;
+    font-size:16px!important;
+    line-height:1.35;
+    box-sizing:border-box;
+  }
+  .form label,.checkout label{font-size:11px}
+  .primary,.secondary,.danger-btn,.checkout-button,.logout-button,
+  .billing-scan-button,.sidebar-hamburger,.nav,.mini{
+    min-height:44px;
+  }
+  .nav{padding-top:11px;padding-bottom:11px}
+  .mini{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px}
+  .actions{align-items:stretch}
+  .actions button{min-height:44px}
+}
