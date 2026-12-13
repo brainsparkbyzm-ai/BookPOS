@@ -77,6 +77,24 @@ jobs:
         run: npx cap add android
       - name: Copy web assets and native dependencies
         run: npx cap sync android
+      - name: Configure Google-hosted Maven Central fallback
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          mirror = "    maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
+          for path in [
+              Path("android/settings.gradle"),
+              Path("android/build.gradle"),
+              Path("android/app/build.gradle"),
+          ]:
+              if not path.exists():
+                  continue
+              text = path.read_text(encoding="utf-8")
+              if mirror not in text and "mavenCentral()" in text:
+                  text = text.replace("mavenCentral()", mirror + "\\n    mavenCentral()")
+                  path.write_text(text, encoding="utf-8")
+          PY
       - name: Add camera permission for barcode scanning
         shell: bash
         run: |
@@ -94,9 +112,21 @@ jobs:
               text = text[:close + 1] + "\n" + permission + "\n" + feature + text[close + 1:]
           manifest.write_text(text, encoding="utf-8")
           PY
-      - name: Build Android debug APK
-        working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
+      - name: Build Android debug APK with repository fallback and retries
+        shell: bash
+        run: |
+          set -euo pipefail
+          attempt=1
+          while [ "$attempt" -le 3 ]; do
+            if (cd android && ./gradlew --no-daemon --max-workers=2 assembleDebug); then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep $((attempt * 20))
+            attempt=$((attempt + 1))
+          done
       - name: Upload Android preview artifact
         uses: actions/upload-artifact@v4
         with:
