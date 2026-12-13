@@ -1,4 +1,4 @@
-# BookPOS v1.2.9 — Bookstore & Stationery POS
+# BookPOS v1.2.44 — Bookstore & Stationery POS
 
 Offline-first POS with double-entry journals, local login/roles, advanced reports, optional self-hosted multi-device sync and compatible USB ESC/POS printing. Core records remain in IndexedDB on each browser until a sync server is configured.
 
