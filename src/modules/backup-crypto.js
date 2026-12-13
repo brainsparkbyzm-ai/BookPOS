@@ -3,6 +3,7 @@ const VERSION = 1;
 const ITERATIONS = 310000;
 const MIN_PASSWORD_LENGTH = 12;
 const MAX_PASSWORD_LENGTH = 256;
+const MAX_BACKUP_BYTES = 48 * 1024 * 1024;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
 
@@ -62,6 +63,7 @@ export async function encryptBackup(payload, password) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(value, salt, 'encrypt');
   const plaintext = encoder.encode(JSON.stringify(payload));
+  if (plaintext.byteLength > MAX_BACKUP_BYTES) throw new Error('Encrypted backup exceeds the 48 MB safety limit. Export a smaller data set or split the archive.');
   const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, tagLength: 128 }, key, plaintext);
   return {
     format: FORMAT,
