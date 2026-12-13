@@ -139,6 +139,7 @@
       if(android){
         document.getElementById('androidDownload').href=android.browser_download_url;
         document.getElementById('androidDownload').textContent='Download signed Android APK';
+        document.getElementById('androidDownload').dataset.signed='true';
         document.getElementById('androidNote').textContent='This APK is attached to the public release by the signed-release workflow.';
         document.getElementById('signingNotice').hidden=true;
       }
@@ -149,7 +150,7 @@
       if(!response.ok)throw new Error('Android workflow list unavailable');
       const data=await response.json();
       const runs=data.workflow_runs||[];
-      for(const run of runs){
+      for(const run of runs.slice(0,10)){
         const artifactsResponse=await fetch(run.artifacts_url,{headers});
         if(!artifactsResponse.ok)continue;
         const artifacts=await artifactsResponse.json();
@@ -163,8 +164,12 @@
       }
     }
 
-    loadWindowsRelease().catch(()=>{});
-    loadAndroidPreview().catch(()=>{});
+    (async()=>{
+      await loadWindowsRelease().catch(()=>{});
+      if(document.getElementById('androidDownload').dataset.signed!=='true'){
+        await loadAndroidPreview().catch(()=>{});
+      }
+    })();
   </script>
 </body>
 </html>
