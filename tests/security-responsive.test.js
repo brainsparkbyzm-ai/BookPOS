@@ -23,6 +23,9 @@ test('responsive layout covers phone, small phone, tablet and desktop widths', (
   assert.match(css, /env\(safe-area-inset-top/);
   assert.match(css, /env\(safe-area-inset-bottom/);
   assert.match(css, /\.table-wrap\{[^}]*overflow-x:auto/);
+  assert.match(css, /min-height:44px!important/);
+  assert.match(css, /font-size:16px!important/);
+  assert.match(css, /\.checkout-button/);
 });
 
 test('native scrollbars remain available and do not disappear globally', () => {
