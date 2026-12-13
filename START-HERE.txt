@@ -1,4 +1,4 @@
-BOOKPOS v1.2.9 — SECURE BACKUPS, RECEIPT, LEDGER + APP PACKAGING
+BOOKPOS v1.2.44 — SECURE BACKUPS, RECEIPT, LEDGER + APP PACKAGING
 
 1. Install dependencies: npm install
 2. Run automated tests: npm test
