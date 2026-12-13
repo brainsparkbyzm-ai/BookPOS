@@ -4,6 +4,8 @@ Offline-first POS with double-entry journals, local login/roles, advanced report
 
 **Install/use BookPOS:** [Open the published BookPOS web app](https://brainsparkbyzm-ai.github.io/BookPOS/). This is the GitHub Pages installable web build; store data remains local to the browser/app unless you configure cloud sync.
 
+**Official downloads:** [Windows Setup, Portable EXE and Android preview](https://brainsparkbyzm-ai.github.io/BookPOS/download.html). The Android preview is debug-signed until the owner's permanent keystore is configured.
+
 ## Requirements
 - Windows 10/11, macOS or Linux
 - Node.js 24+ and npm
