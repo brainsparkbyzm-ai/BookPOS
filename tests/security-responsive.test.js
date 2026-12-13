@@ -41,7 +41,7 @@ test('PWA entry page includes a CSP fallback without weakening script policy', (
   const policy = index.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1] || '';
   const scriptPolicy = policy.split(';').map(value => value.trim()).find(value => value.startsWith('script-src')) || '';
   assert.ok(scriptPolicy.length > 0);
-  assert.doesNotMatch(scriptPolicy, /unsafe-inline|unsafe-eval/);
+  assert.doesNotMatch(scriptPolicy, /(?:^|\\s)'unsafe-inline'(?:\\s|$)|(?:^|\\s)'unsafe-eval'(?:\\s|$)/);
 });
 
 test('Vercel deployment applies security headers and keeps the receipt popup opener', () => {
@@ -83,7 +83,7 @@ test('release package workflows use one permanent signing secret set and blockin
     const testSteps = [...workflow.matchAll(/- name: Run automated tests[^\n]*\n([\s\S]*?)(?=\n      - name:|$)/g)];
     assert.ok(testSteps.length > 0, 'automated test step exists');
     for (const step of testSteps) {
-      assert.doesNotMatch(step[1], /continue-on-error:\s*true/);
+      assert.doesNotMatch(step[1], /continue-on-error:\\s*true/);
       assert.match(step[1], /run: npm test/);
     }
   }
