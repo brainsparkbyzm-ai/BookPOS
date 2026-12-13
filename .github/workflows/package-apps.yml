@@ -87,8 +87,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
-          cache-dependency-path: package-lock.json
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
       - name: Install Android platform tools
@@ -106,8 +104,7 @@ jobs:
           npm version "$MAJOR.$MINOR.$NEXT_PATCH" --no-git-tag-version
       - name: Install Capacitor Android tooling
         run: npm install --no-save --package-lock=false @capacitor/core@9.2.0 @capacitor/cli@9.2.0 @capacitor/android@9.2.0
-      - name: Run automated tests (non-blocking; retain test results)
-        continue-on-error: true
+      - name: Run automated tests
         run: npm test
       - name: Build web application
         run: npm run build
