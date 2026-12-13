@@ -26,7 +26,7 @@ test('navigation accepts every rendered section and rejects unknown destinations
 
 test('route changes stop scanners, refresh records and re-check access before rendering', () => {
   const start = main.indexOf('async function go(nextView){');
-  const end = main.indexOf('\\nfunction card(', start);
+  const end = main.indexOf('function card(', start);
   const route = main.slice(start, end);
   assert.ok(start >= 0 && end > start);
   assert.match(route, /stopPosCameraScanner\\(\\);\\s*stopInventoryCameraScanner\\(\\);\\s*await refresh\\(\\);/);
