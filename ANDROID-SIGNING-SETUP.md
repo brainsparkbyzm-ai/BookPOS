@@ -33,7 +33,7 @@ Open **Settings → Secrets and variables → Actions → New repository secret*
 | `BOOKPOS_ANDROID_KEY_ALIAS` | `bookpos` |
 | `BOOKPOS_ANDROID_KEY_PASSWORD` | Key password |
 
-After all four secrets are saved, run the **Build BookPOS Windows EXE and Android APK** workflow manually. It will create a signed Android APK and AAB, plus the Windows update feed.
+After all four secrets are saved, the **Build BookPOS Windows EXE and Android APK** and **Build BookPOS Google Play release AAB** workflows can both use them. All release workflows use the same BOOKPOS_ANDROID_* secret names and bookpos alias.
 
 ## Important before public launch
 
