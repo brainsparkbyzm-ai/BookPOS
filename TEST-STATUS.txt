@@ -1,29 +1,36 @@
 BookPOS v1.2.9 automated verification status
 
-Automated tests: 176 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
-Production build: passed (npm run build, GitHub Actions).
+Latest automated tests: 186 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
+Production web build: passed (npm run build).
+Dependency audit: passed; npm audit reports 0 vulnerabilities.
+Real-browser responsive regression: passed in Chromium against the production preview.
 
-Current automated coverage includes:
-- Tax-inclusive checkout and refund calculations extract tax from the entered gross price.
-- Reports use shared date filters and summary calculations for net sales, tax, discounts, COGS, gross profit, expenses, net operating profit and purchases.
-- Reports subtract recorded returns from sales, tax, discounts and cost of goods sold.
-- Report range boundaries cover 7 days, 30 days, 90 days, year-to-date and all-time selections.
-- Reports summary cards and CSV export use the same calculated totals.
-- Cash tendered is tracked separately from the invoice amount applied; change due and outstanding balance are calculated and saved.
-- Cash overpayment, partial cash, card/bank and credit settlements have regression tests.
-- Database validation checks paid, credit and partial settlement consistency, cash tender, change and remaining balance; legacy sale records remain accepted.
-- Browser receipt preview is tested for 58mm and 80mm layouts, tax-inclusive totals, payment details and print invocation.
-- ESC/POS receipt headings and store identity text are constrained to 58mm/80mm printer columns.
-- Customer and supplier accounts cover lifetime totals, receipts, returns, credit notes, payables, receivables and legacy account histories.
-- Backup export uses a consistent readonly transaction; restore/erase download a pre-change safety backup; backup validation rejects malformed records and duplicate IDs.
-- Cloud sync covers first-device snapshot creation, second-device merge, HTTPS enforcement, 409 conflict handling, append-only transaction protection, local token exclusion, per-store authentication, CORS and rate limiting.
-- Dashboard overview, sidebar navigation, scanner configuration, release version and service-worker cache checks.
+Responsive browser coverage:
+- 10 viewport widths: 320, 360, 390, 430, 600, 768, 1024, 1280, 1440 and 1920 CSS pixels.
+- 12 workspaces: dashboard, POS, sales, books, customers, suppliers, expenses, reports, ledger, accounting, users and settings.
+- First-run Administrator and store-profile setup.
+- Long product/customer/supplier data.
+- No document-level horizontal overflow or visible elements outside the viewport.
+- POS customer input meets a 44px touch-height target and 16px mobile font sizing.
 
-Manual deployment verification still required:
-- Physical 58mm/80mm printer output, paper feed and printer-specific alignment.
-- Camera/scanner operation on target phones, tablets and PCs.
-- Browser workflows on target devices and production HTTPS hosting.
-- A real sync VPS/domain must be provisioned and configured before live multi-device sync can be validated.
-- Back up the deployed sync-server volume and rehearse recovery on a separate test environment.
+App packaging verification:
+- Android preview APK: built successfully through Capacitor and Android SDK 36. This is a debug-signed preview, not a Play Store release-signed artifact.
+- Windows desktop preview: installer and portable EXE built successfully through Electron/electron-builder.
+- PWA manifest, offline service worker and native packaging workflows are included.
 
-The automated test suite and production build do not replace these device and deployment checks.
+Security controls verified or present:
+- CSP and browser security response headers.
+- Electron context isolation, sandbox, disabled Node integration, secure app protocol and navigation allowlist.
+- PBKDF2-SHA256 password hashes, failed-login lockout, idle/absolute session expiry and role-based local access.
+- HTTPS-only sync, per-store bearer tokens, CORS allowlist, rate limiting, schema validation, revision conflicts and local token exclusion.
+- npm lockfile audit blocks high/critical dependency advisories.
+
+Manual / external validation still required:
+- Physical 58mm/80mm thermal printer output, feed, cut and model-specific alignment.
+- Real Android/Windows hardware camera scanner testing.
+- Production HTTPS deployment smoke test after the Vercel deployment quota resets.
+- Permanent Android signing and Play Store publication require the owner's keystore/secrets.
+- Multi-device Cloud Sync requires the owner's VPS/domain/token configuration.
+- Independent penetration test, Windows code signing and iOS package/signing require their respective owner credentials/hardware.
+
+The debug APK, Windows preview and automated tests are not substitutes for production signing, physical-device checks or an independent security assessment.
