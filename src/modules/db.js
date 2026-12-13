@@ -188,13 +188,8 @@ export function validateSaleRecord(sale) {
     .some(field => sale[field] !== undefined);
   if (hasSettlementFields) {
     const total = Number(sale.total);
-    const amountPaid = sale.amountPaid === undefined ? total : Number(sale.amountPaid);
-    if (!Number.isFinite(amountPaid) || amountPaid < 0 || amountPaid > total) {
-      throw new Error('Sale contains an invalid amount paid');
-    }
-
-    const paymentStatus = sale.paymentStatus || 'paid';
-    const paymentMethod = sale.paymentMethod || 'Cash';
+    const settlement = calculateSettlement(total, sale.paymentStatus || 'paid', sale.amountPaid);
+    const amountPaid = settlement.amountPaid;
     const amountTendered = sale.amountTendered === undefined
       ? amountPaid
       : Number(sale.amountTendered);
@@ -202,7 +197,7 @@ export function validateSaleRecord(sale) {
       throw new Error('Sale contains an invalid cash tendered amount');
     }
 
-    const cashPayment = paymentMethod === 'Cash' && paymentStatus !== 'credit';
+    const cashPayment = (sale.paymentMethod || 'Cash') === 'Cash' && settlement.paymentStatus !== 'credit';
     if (cashPayment && amountTendered < amountPaid) {
       throw new Error('Cash tendered cannot be less than the amount paid');
     }
@@ -212,10 +207,9 @@ export function validateSaleRecord(sale) {
          !closeMoney(Number(sale.changeDue), expectedChange))) {
       throw new Error('Sale change due does not match the cash settlement');
     }
-    const expectedBalance = Math.max(0, total - amountPaid);
     if (sale.balanceDue !== undefined &&
         (!Number.isFinite(Number(sale.balanceDue)) ||
-         !closeMoney(Number(sale.balanceDue), expectedBalance))) {
+         !closeMoney(Number(sale.balanceDue), settlement.balanceDue))) {
       throw new Error('Sale balance due does not match the amount paid');
     }
   }
