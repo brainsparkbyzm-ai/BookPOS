@@ -2,7 +2,7 @@
 
 ## Live site address
 
-After GitHub Pages is enabled and the first deployment succeeds, BookPOS will be available at:
+BookPOS is currently published at:
 
 https://brainsparkbyzm-ai.github.io/BookPOS/
 
