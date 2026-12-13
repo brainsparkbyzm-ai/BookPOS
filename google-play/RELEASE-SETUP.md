@@ -44,10 +44,10 @@ In GitHub, open:
 
 Create these four repository secrets. Paste values directly into GitHub; do not paste them into ChatGPT or a source file.
 
-- \`ANDROID_KEYSTORE_BASE64\` — the clipboard Base64 text
-- \`ANDROID_KEYSTORE_PASSWORD\` — keystore password
-- \`ANDROID_KEY_ALIAS\` — \`bookpos-upload\`
-- \`ANDROID_KEY_PASSWORD\` — key password
+- \`BOOKPOS_ANDROID_KEYSTORE_BASE64\` — the clipboard Base64 text
+- \`BOOKPOS_ANDROID_STORE_PASSWORD\` — keystore password
+- \`BOOKPOS_ANDROID_KEY_ALIAS\` — \`bookpos-upload\`
+- \`BOOKPOS_ANDROID_KEY_PASSWORD\` — key password
 
 For a new Play app, use Play App Signing. Google Play manages the app-signing key; this private keystore is the upload key used to authenticate your submitted App Bundles. Keep the upload key safe for future updates:
 https://support.google.com/googleplay/android-developer/answer/9842756
