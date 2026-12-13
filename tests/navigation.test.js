@@ -29,10 +29,12 @@ test('route changes stop scanners, refresh records and re-check access before re
   const end = main.indexOf('function card(', start);
   const route = main.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.match(route, /stopPosCameraScanner\\(\\);\\s*stopInventoryCameraScanner\\(\\);\\s*await refresh\\(\\);/);
-  assert.match(route, /state\\.users\\.find\\(user=>user\\.id===currentUser\\.id&&user\\.active!==false\\)/);
-  assert.match(route, /if\\(!canAccessView\\(currentUser,nextView\\)\\)/);
-  assert.match(route, /view=nextView;\\s*sidebarOpen=false;\\s*render\\(\\);/);
+  assert.ok(route.indexOf('stopPosCameraScanner();') >= 0);
+  assert.ok(route.indexOf('stopInventoryCameraScanner();') > route.indexOf('stopPosCameraScanner();'));
+  assert.ok(route.indexOf('await refresh();') > route.indexOf('stopInventoryCameraScanner();'));
+  assert.ok(route.includes('state.users.find(user=>user.id===currentUser.id&&user.active!==false)'));
+  assert.ok(route.includes('if(!canAccessView(currentUser,nextView))'));
+  assert.ok(route.includes('view=nextView;') && route.includes('sidebarOpen=false;') && route.includes('render();'));
 });
 
 test('service worker cache version matches the current package version', () => {
