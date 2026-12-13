@@ -1,4 +1,4 @@
-BookPOS v1.2.9 automated verification status
+BookPOS v1.2.44 automated verification status
 
 Latest automated tests: 195 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
 Production web build: passed (npm run build).
