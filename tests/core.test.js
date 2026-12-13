@@ -88,6 +88,40 @@ test('sale validation checks line totals, discounts, tax and cost consistency', 
 });
 
 
+test('sale validation preserves over-tendered cash separately from invoice payment and change', () => {
+  const sale = {
+    id: 'S-CASH',
+    items: [{ bookId: 'B1', qty: 2, price: 50, cost: 30 }],
+    subtotal: 100, discount: 10, tax: 13.5, total: 103.5, cost: 60,
+    paymentStatus: 'paid', paymentMethod: 'Cash',
+    amountPaid: 103.5, amountTendered: 110, changeDue: 6.5, balanceDue: 0
+  };
+  assert.equal(validateSaleRecord(sale).get('B1'), 2);
+});
+
+test('sale validation rejects inconsistent tender, change and outstanding balance', () => {
+  const sale = {
+    id: 'S-CASH-BAD',
+    items: [{ bookId: 'B1', qty: 2, price: 50, cost: 30 }],
+    subtotal: 100, discount: 10, tax: 13.5, total: 103.5, cost: 60,
+    paymentStatus: 'partial', paymentMethod: 'Cash',
+    amountPaid: 40, amountTendered: 50, changeDue: 10, balanceDue: 63.5
+  };
+  assert.throws(() => validateSaleRecord({ ...sale, amountTendered: 39 }), /cash tendered cannot be less/i);
+  assert.throws(() => validateSaleRecord({ ...sale, changeDue: 9 }), /change due does not match/i);
+  assert.throws(() => validateSaleRecord({ ...sale, balanceDue: 60 }), /balance due does not match/i);
+  assert.throws(() => validateSaleRecord({ ...sale, amountPaid: 104 }), /invalid amount paid/i);
+});
+
+test('legacy sales without cash settlement fields remain valid', () => {
+  const sale = {
+    id: 'S-LEGACY',
+    items: [{ bookId: 'B1', qty: 2, price: 50, cost: 30 }],
+    subtotal: 100, discount: 10, tax: 13.5, total: 103.5, cost: 60
+  };
+  assert.equal(validateSaleRecord(sale).get('B1'), 2);
+});
+
 test('backup validator rejects duplicate record IDs that would overwrite data during restore', () => {
   assert.throws(() => validateBackup({ schema: 3, data: { books: [{ id: 'B1', name: 'One' }, { id: 'B1', name: 'Two' }] } }), /duplicate IDs/i);
 });
