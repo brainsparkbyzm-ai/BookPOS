@@ -1,4 +1,4 @@
-const CACHE = 'bookpos-v1244';
+const CACHE = 'bookpos-v1255';
 const APP_ROOT = new URL('./', self.registration.scope);
 const APP_INDEX = new URL('index.html', APP_ROOT).href;
 const CORE = [
