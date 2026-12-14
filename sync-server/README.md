@@ -28,3 +28,7 @@ Keep this window running. In BookPOS Settings, set the server URL to `http://loc
 The server uses per-store bearer-token authorization (or a single-store legacy token), request rate limiting, security headers, per-store files, 20 MB request limits, schema/record validation, atomic file replacement and per-store serialized writes with ETag/If-Match revision checks. It rejects unexpected browser origins and refuses snapshots containing the local cloud bearer token. Data is encrypted in transit only when deployed behind HTTPS; the server snapshot is JSON at rest, so enable disk encryption and secure backups.
 
 The sync client performs a three-way merge and stops on conflicting edits rather than silently overwriting records. Users and password hashes are included so the same local user accounts can be used after a successful sync, but each device still has its own browser session.
+
+## Optional WhatsApp Cloud API
+
+The server can also send approved invoice and due-reminder template messages. Configure `BOOKPOS_WHATSAPP_ACCESS_TOKEN`, `BOOKPOS_WHATSAPP_PHONE_NUMBER_ID` and `BOOKPOS_WHATSAPP_GRAPH_VERSION` on the server only; optionally set the invoice/reminder template names and template language. A customer must have a separate international WhatsApp number and a recorded opt-in timestamp. The client writes pending/sent/failed message events to the append-only `audit` store, which is included in cloud snapshots. See [WHATSAPP-SETUP.md](../WHATSAPP-SETUP.md) for Meta template configuration. Never expose the Meta access token to the browser.
