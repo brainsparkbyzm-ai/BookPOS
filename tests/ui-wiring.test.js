@@ -71,11 +71,11 @@ test('Sidebar preference is persisted and restored', () => {
   assert.ok(main.includes('syncSidebarState(sidebarOpen)'));
 });
 
-test('Sage Green and Warm Ivory design tokens and premium typography are present', () => {
-  assert.ok(css.includes('--bp-ink:#192C2A'));
-  assert.ok(css.includes('--bp-sage:#2F6F62'));
-  assert.ok(css.includes('--bp-ivory:#F7F7F2'));
-  assert.ok(css.includes('--bp-brass:#D8A85D'));
+test('Cream, Walnut and Deep Navy design tokens and premium typography are present', () => {
+  assert.ok(css.includes('--bp-ink:#142C46'));
+  assert.ok(css.includes('--bp-sage:#91603D'));
+  assert.ok(css.includes('--bp-ivory:#F5EEE5'));
+  assert.ok(css.includes('--bp-brass:#B96C3C'));
   assert.ok(css.includes("font-family:'Manrope','DM Sans',Arial,sans-serif"));
   assert.ok(css.includes('font-weight:900'));
 });
