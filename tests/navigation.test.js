@@ -34,7 +34,7 @@ test('route changes stop scanners, refresh records and re-check access before re
   assert.ok(route.indexOf('await refresh();') > route.indexOf('stopInventoryCameraScanner();'));
   assert.ok(route.includes('state.users.find(user=>user.id===currentUser.id&&user.active!==false)'));
   assert.ok(route.includes('if(!canAccessView(currentUser,nextView))'));
-  assert.ok(route.includes('view=nextView;') && route.includes('sidebarOpen=false;') && route.includes('render();'));
+  assert.ok(route.includes('view=nextView;') && route.includes('sidebarOpen=window.innerWidth>760;') && route.includes('render();'));
 });
 
 test('service worker cache version matches the current package version', () => {
