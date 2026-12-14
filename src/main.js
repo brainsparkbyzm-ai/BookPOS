@@ -154,9 +154,9 @@ async function sendCustomerWhatsAppMessage({customer,messageType,sale,balanceDue
   const result=await sendWhatsAppMessage({
    serverUrl:config.cloudServerUrl,token:config.cloudToken,storeId:config.cloudStoreId,payload
   });
-  try{await appendWhatsAppEvent({eventId,customer,messageType,status:'sent',sale,messageId:result.messageId});}
+  try{await appendWhatsAppEvent({eventId,customer,messageType,status:'accepted',sale,messageId:result.messageId});}
   catch(error){alert('Meta accepted the message, but BookPOS could not save the final audit result: '+error.message);return;}
-  alert('WhatsApp '+(messageType==='invoice'?'invoice':'due reminder')+' sent. Meta message ID: '+(result.messageId||'not returned'));
+  alert('Meta accepted the WhatsApp '+(messageType==='invoice'?'invoice':'due reminder')+' request. Message ID: '+(result.messageId||'not returned'));
  }catch(error){
   try{await appendWhatsAppEvent({eventId,customer,messageType,status:'failed',sale,error:error.message});}
   catch(auditError){alert('WhatsApp send failed: '+error.message+' The failure audit could not be saved: '+auditError.message);return;}
