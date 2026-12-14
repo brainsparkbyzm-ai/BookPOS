@@ -45,6 +45,7 @@ test('sidebar hamburger fully hides navigation and persists its open state', () 
   assert.ok(main.includes("sidebar.classList.toggle('sidebar-off',!sidebarOpen)"));
   assert.ok(main.includes("sidebar.setAttribute('aria-hidden',String(!sidebarOpen))"));
   assert.ok(main.includes("localStorage.setItem('bookpos.sidebarOpen',sidebarOpen?'1':'0')"));
+  assert.ok(main.includes('sidebarOpen=window.innerWidth>760'));
   assert.ok(main.includes("menuButton.addEventListener('click',()=>syncSidebarState(!sidebarOpen))"));
   assert.ok(css.includes('#app>.sidebar.sidebar-off'));
   assert.ok(css.includes('transform:translateX(calc(-100% - 18px))'));
