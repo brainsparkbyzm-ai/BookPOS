@@ -17,7 +17,10 @@
       const portable=assets.find(x=>x.name==='BookPOS-Windows-Portable.exe'||x.name.startsWith('BookPOS-Windows-Portable-v'));
       if(setup)document.getElementById('windowsSetupDownload').href=setup.browser_download_url;
       if(portable)document.getElementById('windowsPortableDownload').href=portable.browser_download_url;
-      if(release.tag_name)document.getElementById('releaseVersion').textContent=release.tag_name;
+      if(release.tag_name){
+        document.getElementById('releaseVersion').textContent=release.tag_name;
+        document.title='BookPOS '+release.tag_name+' — Official Downloads';
+      }
       const android=assets.find(x=>x.name==='BookPOS-Android.apk'||x.name.startsWith('BookPOS-Android-v')&&x.name.endsWith('.apk'));
       if(android){
         document.getElementById('androidDownload').href=android.browser_download_url;
