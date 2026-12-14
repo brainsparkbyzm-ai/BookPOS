@@ -172,7 +172,8 @@ const server = http.createServer(async (req, res) => {
     }
     try {
       const body=await readBody(req);
-      if(body?.optIn!==true){send(req,res,403,{error:'Customer WhatsApp consent is required.'});return;}
+      const consentAt=Date.parse(body?.consentAt||'');
+      if(body?.optIn!==true||!Number.isFinite(consentAt)||consentAt>Date.now()+60_000){send(req,res,403,{error:'A valid recorded customer WhatsApp consent timestamp is required.'});return;}
       if(!['invoice','reminder'].includes(body?.type)){send(req,res,400,{error:'Message type must be invoice or reminder.'});return;}
       const to=String(body.to||'').replace(/\D/g,'');
       if(to.length<8||to.length>15){send(req,res,400,{error:'Enter a valid international WhatsApp number including country code.'});return;}
