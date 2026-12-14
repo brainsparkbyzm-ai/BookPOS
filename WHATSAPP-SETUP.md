@@ -37,6 +37,6 @@ Edit a customer and enter the full international WhatsApp number (digits with co
 - After a sale, open Sales History and use **Send invoice on WhatsApp** for an opted-in customer.
 - For a customer with an outstanding balance, use **Send due reminder** from the customer list or account.
 - BookPOS records an append-only pending event and a sent/failed result in the existing audit store. Audit entries travel with the configured three-way cloud snapshot sync.
-- The successful result includes the Meta message ID. A pending event without a final result means the browser/server process may have stopped before recording the outcome; check the Meta WhatsApp Manager and audit log before retrying to avoid duplicate messages.
+- The accepted result includes the Meta message ID. “Accepted” means Meta accepted the API request; it does not confirm delivery or reading. This release does not subscribe to delivery webhooks. A pending event without a final result means the browser/server process may have stopped before recording the outcome; check the Meta WhatsApp Manager and audit log before retrying to avoid duplicate messages.
 
 Only template messages are sent by this implementation. Real delivery requires valid Meta credentials, a registered phone number, approved templates, correct template language, production HTTPS hosting, and customer permission. A recorded checkbox is an operational consent record; it does not independently prove the customer gave permission or replace your legal/privacy obligations.
