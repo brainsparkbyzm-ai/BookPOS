@@ -139,8 +139,8 @@ jobs:
               # Add the mirror to every repositories block, including pluginManagement,
               # buildscript, dependencyResolutionManagement and project dependencies.
               text, count = re.subn(
-                  r"(?m)^(\\s*)repositories\\s*\\{",
-                  lambda match: match.group(0) + "\\n" + match.group(1) + "    " + mirror,
+                  r"(?m)^(\s*)repositories\s*\{",
+                  lambda match: match.group(0) + "\n" + match.group(1) + "    " + mirror,
                   text,
               )
               if count:
@@ -148,7 +148,7 @@ jobs:
                   changed.append(f"{path}: {count} repository block(s)")
           if not changed:
               raise SystemExit("No Gradle repositories blocks found; refusing to build without configured Maven mirrors.")
-          print("\\n".join(changed))
+          print("\n".join(changed))
           PY
       - name: Add camera permission for barcode scanning
         shell: bash
