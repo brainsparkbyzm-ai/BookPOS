@@ -11,6 +11,7 @@ import { calculateReportSummary, filterReportRows } from './modules/reports.js';
 import { calculatePaymentSettlement } from './modules/payments.js';
 import { hashPassword, verifyPassword, createSession, readSession, restoreSession, touchSession, clearSession, canAccessView, ROLE_LABELS, getLoginLockout, recordFailedLogin, clearLoginFailures, SESSION_IDLE_TIMEOUT_MS } from './modules/auth.js';
 import { syncWithServer } from './modules/sync.js';
+import { normalizeWhatsAppNumber, hasWhatsAppConsent, buildWhatsAppInvoicePayload, buildWhatsAppReminderPayload, sendWhatsAppMessage } from './modules/whatsapp.js';
 import { summarizeCustomerAccount, summarizeSupplierAccount, getUnledgeredCustomerReturns } from './modules/people.js';
 import { mergeStoreSettings } from './modules/settings.js';
 import { encryptBackup, decryptBackup, isEncryptedBackup } from './modules/backup-crypto.js';
@@ -117,6 +118,69 @@ function installSessionGuard(){
  resetSessionIdleTimer();
 }
 function log(action,detail){put('audit',{id:id('LOG'),date:new Date().toISOString(),action,detail});}
+async function appendWhatsAppEvent({eventId,customer,messageType,status,sale,messageId,error}){
+ const phoneDigits=normalizeWhatsAppNumber(customer?.whatsapp||'');
+ await put('audit',{
+  id:id('LOG'),date:new Date().toISOString(),action:'WhatsApp '+status,
+  detail:[messageType,customer?.name,sale?.invoice].filter(Boolean).join(' · '),
+  channel:'whatsapp-message',eventId,customerId:customer?.id||'',customerName:customer?.name||'',
+  messageType,status,invoice:sale?.invoice||'',recipientLast4:phoneDigits.slice(-4),
+  messageId:messageId||'',error:String(error||'').slice(0,240),recordedBy:currentUser?.username||''
+ });
+}
+async function appendWhatsAppConsentEvent(customer,status){
+ const phoneDigits=normalizeWhatsAppNumber(customer?.whatsapp||'');
+ await put('audit',{
+  id:id('LOG'),date:new Date().toISOString(),action:'WhatsApp consent '+status,detail:customer?.name||'Customer',
+  channel:'whatsapp-consent',customerId:customer?.id||'',customerName:customer?.name||'',
+  status,recipientLast4:phoneDigits.slice(-4),recordedBy:currentUser?.username||''
+ });
+}
+async function sendCustomerWhatsAppMessage({customer,messageType,sale,balanceDue}){
+ if(!hasWhatsAppConsent(customer)){alert("WhatsApp send blocked: record the customer's explicit permission and a valid international WhatsApp number first.");return;}
+ const config=settings();
+ let payload;
+ try{
+  payload=messageType==='invoice'
+   ?buildWhatsAppInvoicePayload({sale,customer,store:config,formatMoney:fmt})
+   :buildWhatsAppReminderPayload({customer,balanceDue,store:config,formatMoney:fmt});
+ }catch(error){alert(error.message);return;}
+ if(!config.cloudServerUrl||!config.cloudToken||!config.cloudStoreId){alert('Set the HTTPS sync server URL, Store ID and access token in Settings → Cloud sync first. Meta credentials must stay on the server.');return;}
+ const eventId=id('WA');
+ try{await appendWhatsAppEvent({eventId,customer,messageType,status:'pending',sale});}
+ catch(error){alert('Message was not sent because its audit record could not be saved: '+error.message);return;}
+ const accountWasOpen=Boolean(document.querySelector('#personAccountClose'));
+ try{
+  const result=await sendWhatsAppMessage({
+   serverUrl:config.cloudServerUrl,token:config.cloudToken,storeId:config.cloudStoreId,payload
+  });
+  try{await appendWhatsAppEvent({eventId,customer,messageType,status:'sent',sale,messageId:result.messageId});}
+  catch(error){alert('Meta accepted the message, but BookPOS could not save the final audit result: '+error.message);return;}
+  alert('WhatsApp '+(messageType==='invoice'?'invoice':'due reminder')+' sent. Meta message ID: '+(result.messageId||'not returned'));
+ }catch(error){
+  try{await appendWhatsAppEvent({eventId,customer,messageType,status:'failed',sale,error:error.message});}
+  catch(auditError){alert('WhatsApp send failed: '+error.message+' The failure audit could not be saved: '+auditError.message);return;}
+  alert('WhatsApp send failed: '+error.message);
+ }finally{
+  await refresh();
+  if(view==='sales')salesPage();
+  else if(view==='customers'){
+   peoplePage('customers');
+   if(accountWasOpen)openPersonAccount('customers',customer.id);
+  }
+ }
+}
+async function sendCustomerWhatsAppInvoice(sale){
+ const customer=(state.customers||[]).find(row=>row.id===sale?.customerId)
+  ||(state.customers||[]).find(row=>String(row.name||'').trim().toLowerCase()===String(sale?.customerName||'').trim().toLowerCase());
+ if(!customer){alert('This invoice is not linked to a saved customer. Save the customer and record WhatsApp permission first.');return;}
+ await sendCustomerWhatsAppMessage({customer,messageType:'invoice',sale});
+}
+async function sendCustomerWhatsAppReminder(customerId,balanceDue){
+ const customer=(state.customers||[]).find(row=>row.id===customerId);
+ if(!customer){alert('Customer account was not found.');return;}
+ await sendCustomerWhatsAppMessage({customer,messageType:'reminder',balanceDue});
+}
 function sum(arr,fn){return arr.reduce((a,x)=>a+fn(x),0);}
 function monthSales(){return state.sales.filter(s=>s.date.startsWith(month()));}
 function metrics(){const sales=monthSales(),returned=state.returns.filter(r=>(r.date||'').startsWith(month())),revenue=sum(sales,x=>num(x.total)-num(x.tax))-sum(returned,x=>num(x.total)-num(x.tax)),cost=sum(sales,x=>num(x.cost))-sum(returned,x=>num(x.cost)),expenses=sum(state.expenses.filter(x=>(x.date||'').startsWith(month())),x=>num(x.amount));return{revenue,cost,gross:revenue-cost,expenses,net:revenue-cost-expenses,stock:sum(state.books,x=>num(x.stock)*num(x.cost))};}
@@ -1184,9 +1248,9 @@ function peoplePage(store){
 }
 function openPersonForm(store,person){
  const customerMode=store==='customers',label=customerMode?'Customer':'Supplier';
- modal(`<div class="panel-head"><div><span class="section-eyebrow">${person?'UPDATE ACCOUNT DETAILS':'NEW ACCOUNT'}</span><h3>${person?'Edit':'Add'} ${label.toLowerCase()}</h3><p>Financial history is kept separately and remains linked to this account.</p></div><button type="button" class="mini" id="personFormClose">✕</button></div><form class="form people-form" id="personForm"><label class="wide">${label} name *<input name="name" required maxlength="100" value="${esc(person?.name||'')}"></label><label>Phone<input name="phone" maxlength="40" value="${esc(person?.phone||'')}"></label><label>Email<input name="email" type="email" maxlength="120" value="${esc(person?.email||'')}"></label><label class="wide">${customerMode?'Delivery / billing address':'Business address'}<input name="address" maxlength="240" value="${esc(person?.address||'')}"></label><label class="wide">Notes<textarea name="notes" rows="3" maxlength="1000">${esc(person?.notes||'')}</textarea></label><div class="wide actions"><button type="button" class="secondary" id="personFormCancel">Cancel</button><button class="primary">${person?'Save changes':'Save '+label.toLowerCase()}</button></div></form>`);
+ modal(\`<div class="panel-head"><div><span class="section-eyebrow">\${person?'UPDATE ACCOUNT DETAILS':'NEW ACCOUNT'}</span><h3>\${person?'Edit':'Add'} \${label.toLowerCase()}</h3><p>Financial history is kept separately and remains linked to this account.</p></div><button type="button" class="mini" id="personFormClose">✕</button></div><form class="form people-form" id="personForm"><label class="wide">\${label} name *<input name="name" required maxlength="100" value="\${esc(person?.name||'')}"></label><label>Phone<input name="phone" maxlength="40" value="\${esc(person?.phone||'')}"></label>\${customerMode?\`<label>WhatsApp number<input name="whatsapp" maxlength="30" value="\${esc(person?.whatsapp||'')}" placeholder="+92 300 1234567"><small>Use international country code.</small></label><label class="wide whatsapp-consent-row"><input type="checkbox" name="whatsappOptIn" \${person?.whatsappOptIn===true?'checked':''}><span><b>Customer agreed to WhatsApp messages</b><small>Tick only after the customer explicitly agrees to receive invoices and balance reminders. Off by default.</small></span></label>\`:''}<label>Email<input name="email" type="email" maxlength="120" value="\${esc(person?.email||'')}"></label><label class="wide">\${customerMode?'Delivery / billing address':'Business address'}<input name="address" maxlength="240" value="\${esc(person?.address||'')}"></label><label class="wide">Notes<textarea name="notes" rows="3" maxlength="1000">\${esc(person?.notes||'')}</textarea></label><div class="wide actions"><button type="button" class="secondary" id="personFormCancel">Cancel</button><button class="primary">\${person?'Save changes':'Save '+label.toLowerCase()}</button></div></form>\`);
  const close=()=>document.querySelector('#modal').innerHTML='';document.querySelector('#personFormClose').onclick=document.querySelector('#personFormCancel').onclick=close;
- document.querySelector('#personForm').onsubmit=async event=>{event.preventDefault();const data=Object.fromEntries(new FormData(event.currentTarget));const record={...(person||{}),id:person?.id||id(customerMode?'CUS':'SUP'),name:data.name.trim(),phone:data.phone.trim(),email:data.email.trim(),address:data.address.trim(),notes:data.notes.trim(),createdAt:person?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};try{if(!record.name)throw new Error(`${label} name is required.`);await put(store,record);await put('audit',{id:id('LOG'),date:new Date().toISOString(),action:person?`Update ${label.toLowerCase()}`:`Create ${label.toLowerCase()}`,detail:record.name});await refresh();if(!customerMode)window.bookposSupplierWorkspaceSelection=record.id;peoplePage(store);}catch(error){alert(`${label} was not saved: ${error.message}`);}};
+ document.querySelector('#personForm').onsubmit=async event=>{event.preventDefault();const data=Object.fromEntries(new FormData(event.currentTarget));const now=new Date().toISOString(),whatsappNumber=customerMode?String(data.whatsapp||'').trim():'';const optInRequested=customerMode&&data.whatsappOptIn==='on';const phoneChanged=customerMode&&person&&normalizeWhatsAppNumber(person.whatsapp)!==normalizeWhatsAppNumber(whatsappNumber);if(optInRequested&&!normalizeWhatsAppNumber(whatsappNumber))throw new Error('Enter a valid international WhatsApp number before recording consent.');if(optInRequested&&person?.whatsappOptIn===true&&phoneChanged)throw new Error('The WhatsApp number changed. Save the new number with permission unchecked, then edit the customer again to record permission for this number.');const whatsappOptIn=optInRequested;const consentChanged=customerMode&&Boolean(person?.whatsappOptIn)!==whatsappOptIn;const record={...(person||{}),id:person?.id||id(customerMode?'CUS':'SUP'),name:data.name.trim(),phone:data.phone.trim(),...(customerMode?{whatsapp:whatsappNumber,whatsappOptIn,whatsappConsentAt:whatsappOptIn?(person?.whatsappOptIn?person.whatsappConsentAt:now):null,whatsappConsentBy:whatsappOptIn?(person?.whatsappOptIn?person.whatsappConsentBy:(currentUser?.username||'')):'',}:{}),email:data.email.trim(),address:data.address.trim(),notes:data.notes.trim(),createdAt:person?.createdAt||now,updatedAt:now};try{if(!record.name)throw new Error(label+' name is required.');await put(store,record);await put('audit',{id:id('LOG'),date:now,action:person?'Update '+label.toLowerCase():'Create '+label.toLowerCase(),detail:record.name});if(consentChanged)await appendWhatsAppConsentEvent(record,whatsappOptIn?'granted':'revoked');await refresh();if(!customerMode)window.bookposSupplierWorkspaceSelection=record.id;peoplePage(store);}catch(error){alert(label+' was not saved: '+error.message);}};
 }
 function openPersonAccount(store,personId){
  const customerMode=store==='customers',person=(state[store]||[]).find(row=>row.id===personId);if(!person)return;
