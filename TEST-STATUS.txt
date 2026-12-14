@@ -1,45 +1,46 @@
-BookPOS v1.2.44 automated verification status
+BookPOS v1.2.44 — release verification status
+Verification date: 2026-12-14
+Main branch commit: 94ee9a1cc7a2d2e15b940a5ae5a3970ce26aeab2
 
-Latest automated tests: 196 passed, 0 failed (npm test, Node.js 24, GitHub Actions).
-Production web build: passed (npm run build).
-Published GitHub Pages app: https://brainsparkbyzm-ai.github.io/BookPOS/ (deployment workflow completed successfully from main).
-Official downloads page: https://brainsparkbyzm-ai.github.io/BookPOS/download.html (latest Windows Release and separate Android signing/preview availability).
-Dependency audit: passed; npm audit reports 0 vulnerabilities.
-Real-browser responsive regression: passed in Chromium against the production preview.
+AUTOMATED VERIFICATION
+- Automated tests: 196 passed, 0 failed (GitHub Actions run 49137310165; Node.js 24).
+- Production Vite build: passed (run 49137310165).
+- Dependency audit: passed; npm audit reports 0 vulnerabilities.
+- CodeQL security-extended analysis: both Actions and JavaScript/TypeScript jobs passed (run 49137310227).
+- GitHub Pages build and deploy: both jobs passed (run 49137310291).
+- Windows installer and portable EXE packaging: both jobs passed; release publishing completed (run 49136008489).
+- Android native build: APK artifact built successfully (run 49136008489); because permanent signing secrets were not configured, this remains a debug-signed preview. Signed APK/AAB release steps were correctly skipped.
+- Chromium responsive regression previously passed at 10 widths (320, 360, 390, 430, 600, 768, 1024, 1280, 1440 and 1920 CSS px) across 12 workspaces: dashboard, POS, sales, books, customers, suppliers, expenses, reports, ledger, accounting, users and settings. No page-level horizontal overflow was found; mobile POS inputs meet 16px font and 44px touch-height targets.
 
-Responsive browser coverage:
-- 10 viewport widths: 320, 360, 390, 430, 600, 768, 1024, 1280, 1440 and 1920 CSS pixels.
-- 12 workspaces: dashboard, POS, sales, books, customers, suppliers, expenses, reports, ledger, accounting, users and settings.
-- First-run Administrator and store-profile setup.
-- Long product/customer/supplier data.
-- No document-level horizontal overflow or visible elements outside the viewport.
-- POS customer input meets a 44px touch-height target and 16px mobile font sizing.
+DEPLOYMENTS
+- Public GitHub Pages PWA: https://brainsparkbyzm-ai.github.io/BookPOS/
+- Official download page: https://brainsparkbyzm-ai.github.io/BookPOS/download.html
+- Vercel production deployment: READY from this exact main commit (deployment dpl_4wi8WVYdeTpgxNvV8Na12Mruv6Sv; build completed successfully).
+- Vercel aliases attached to that deployment: bookpos-kappa.vercel.app, bookpos-ziba-hub.vercel.app, bookpos-git-main-ziba-hub.vercel.app.
+- Vercel project currently reports SSO protection enabled for non-custom domains. Use the public GitHub Pages URL as the customer-facing entry point unless Vercel access policy/custom-domain behavior is separately confirmed.
+- External HTTP smoke checks could not be run from this execution environment because outbound DNS resolution was unavailable. Deployment provider status and build logs report READY/success; this is not the same as a browser-based public availability check.
 
-App packaging verification:
-- Android preview APK: built successfully through Capacitor and Android SDK 36. This is a debug-signed preview, not a Play Store release-signed artifact.
-- Windows desktop preview: installer and portable EXE built successfully through Electron/electron-builder on the verified PR head; the post-merge main-branch package verification is still running.
-- PWA manifest, offline service worker and native packaging workflows are included.
-
-Security controls verified or present:
+SECURITY CONTROLS VERIFIED OR PRESENT
 - CSP and browser security response headers.
 - Electron context isolation, sandbox, disabled Node integration, secure app protocol and navigation allowlist.
-- PBKDF2-SHA256 password hashes, failed-login lockout, idle/absolute session expiry and role-based local access.
-- HTTPS-only sync, per-store bearer tokens, CORS allowlist, rate limiting, schema validation, revision conflicts and local token exclusion.
+- PBKDF2-SHA256 local password hashes, failed-login lockout, idle/absolute session expiry and local role-based access.
+- HTTPS-only sync transport, per-store bearer tokens, CORS allowlist, rate limiting, schema validation, revision conflict handling and local token exclusion.
 - npm lockfile audit blocks high/critical dependency advisories.
-- Sync server tests cover WhatsApp POST CORS preflight, strict JSON media types, proxy-safe per-store quotas, token comparison and a bounded in-memory rate limiter.
+- Sync-server tests cover WhatsApp POST CORS preflight, strict JSON media types, proxy-safe per-store quotas, token comparison and bounded in-memory rate limiting.
 - Thermal receipt regression verifies untrusted product, payment and date/time fields cannot inject ESC/POS control commands.
-- Encrypted backup export/restore tests cover AES-GCM confidentiality, random nonce/salt, wrong password, ciphertext tampering and envelope validation.
-- Release publishing tests verify debug-signed Android preview APKs cannot be attached to public GitHub Releases; signed APK/AAB publication is gated by the permanent signing secrets.
-- Repository ignore rules exclude local Android signing configuration, private signing materials and generated native release output.
-- CodeQL security-extended analysis is configured for JavaScript/TypeScript and GitHub Actions workflows.
+- Encrypted backup export/restore uses AES-256-GCM and PBKDF2-SHA256; tests cover random salt/IV, wrong password, tampering and envelope validation.
+- Release tests prevent debug-signed Android previews from being attached to public GitHub Releases.
+- Private Android signing materials and generated native release output are excluded by repository ignore rules.
+- CodeQL security-extended analysis is enabled for JavaScript/TypeScript and GitHub Actions workflows.
 
-Manual / external validation still required:
-- Physical 58mm/80mm thermal printer output, feed, cut and model-specific alignment.
-- Real Android/Windows hardware camera scanner testing.
-- Vercel production alias still needs a new deployment: Vercel free-tier daily limit returned HTTP 402; retry after the quota resets.
-- GitHub Pages publish workflow passed; browser HTTP smoke verification from this environment was not possible, but GitHub Pages reported successful deployment and its environment URL.
-- Permanent Android signing and Play Store publication require the owner's keystore/secrets.
-- Multi-device Cloud Sync requires the owner's VPS/domain/token configuration.
-- Independent penetration test, Windows code signing and iOS package/signing require their respective owner credentials/hardware.
+OWNER / DEVICE / EXTERNAL ITEMS STILL REQUIRED BEFORE CLAIMING FULL 10/10
+1. Android production signing and Play Store publication: owner must create and securely retain a permanent keystore, then configure BOOKPOS_ANDROID_KEYSTORE_BASE64, BOOKPOS_ANDROID_STORE_PASSWORD, BOOKPOS_ANDROID_KEY_ALIAS and BOOKPOS_ANDROID_KEY_PASSWORD as GitHub Actions secrets. Never commit the keystore or passwords.
+2. Multi-device Cloud Sync: deploy the existing sync server to an owner-controlled VPS/domain and configure its production HTTPS URL and per-store tokens. A static GitHub Pages/Vercel frontend does not itself provide durable cross-device sync.
+3. Physical 58mm/80mm thermal printer tests: verify paper width, margins, feed, cut and model-specific alignment on real hardware.
+4. Real Android/Windows camera scanner validation on target devices; automated browser coverage is not a substitute for camera hardware tests.
+5. Windows Authenticode code-signing certificate to remove unsigned-app SmartScreen warnings.
+6. Independent penetration test and production security review.
+7. iOS packaging/signing requires an Apple Developer account, signing assets and device validation.
+8. IndexedDB data is not encrypted at rest. Local role checks are client-side controls, not server-side identity enforcement; device access and OS account security remain important.
 
-The debug APK, Windows preview and automated tests are not substitutes for production signing, physical-device checks or an independent security assessment.
+Do not describe the Android debug APK as a production-signed installer. Do not describe cloud sync, physical printer validation, iOS, code signing or an independent penetration test as complete until their external prerequisites and tests are finished.
