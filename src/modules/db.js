@@ -72,6 +72,24 @@ export async function remove(store, id) {
   });
 }
 
+// Owner-access recovery deliberately clears only local user accounts. All operational
+// stores remain untouched, and an audit entry is committed in the same transaction.
+export async function resetLocalUserAccountsForRecovery(auditRecord) {
+  if (!auditRecord || typeof auditRecord.id !== 'string' || !auditRecord.id ||
+      typeof auditRecord.date !== 'string' || typeof auditRecord.action !== 'string') {
+    throw new Error('A valid access-recovery audit record is required');
+  }
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(['users', 'audit'], 'readwrite');
+    tx.objectStore('users').clear();
+    tx.objectStore('audit').add(auditRecord);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error || new Error('Local account recovery failed'));
+    tx.onabort = () => reject(tx.error || new Error('Local account recovery was cancelled'));
+  });
+}
+
 export async function bulkPut(store, values) {
   if (!STORES.includes(store) || !Array.isArray(values)) throw new Error('Invalid bulk save request');
   if (values.some(value => !value || (typeof value.id !== 'string' && typeof value.id !== 'number'))) {
