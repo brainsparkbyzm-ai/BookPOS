@@ -40,6 +40,16 @@ test('official downloads page keeps Windows release and Android preview/signing 
   assert.ok(script.includes('dataset.signed'));
 });
 
+test('official downloads use a moving latest-release URL and contain valid closing markup', () => {
+  const page = read('public/download.html');
+  const script = read('public/download.js');
+  assert.match(page, /releases\\/latest\\/download\\/BookPOS-Windows-Setup\\.exe/);
+  assert.match(page, /releases\\/latest\\/download\\/BookPOS-Windows-Portable\\.exe/);
+  assert.doesNotMatch(page, /v1\\.2\\.44|v1\\.2\\.55/);
+  assert.doesNotMatch(page, /\\n>t\\s*<\\/body>/);
+  assert.match(script, /document\\.title='BookPOS '\\+release\\.tag_name/);
+});
+
 test('Vite build splits scanner and barcode libraries into separate chunks', () => {
   const config = read('vite.config.js');
   assert.match(config, /manualChunks/);
