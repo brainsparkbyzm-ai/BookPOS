@@ -115,24 +115,20 @@ jobs:
         run: npx cap add android
       - name: Copy web assets and native dependencies
         run: npx cap sync android
-      - name: Configure Google-hosted Maven Central fallback
+      - name: Configure Gradle init script for every Maven Central repository scope
         shell: bash
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          mirror = "    maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
-          for path in [
-              Path("android/settings.gradle"),
-              Path("android/build.gradle"),
-              Path("android/app/build.gradle"),
-          ]:
-              if not path.exists():
-                  continue
-              text = path.read_text(encoding="utf-8")
-              if mirror not in text and "mavenCentral()" in text:
-                  text = text.replace("mavenCentral()", mirror + "\n    mavenCentral()")
-                  path.write_text(text, encoding="utf-8")
-          PY
+          cat > "$RUNNER_TEMP/bookpos-maven-mirror.init.gradle" <<'GRADLE'
+          def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories.maven { url = uri(mirrorUrl) }
+              settings.dependencyResolutionManagement.repositories.maven { url = uri(mirrorUrl) }
+          }
+          gradle.allprojects {
+              buildscript.repositories.maven { url = uri(mirrorUrl) }
+              repositories.maven { url = uri(mirrorUrl) }
+          }
+          GRADLE
       - name: Add camera permission for barcode scanning
         shell: bash
         run: |
@@ -156,7 +152,7 @@ jobs:
           set -euo pipefail
           attempt=1
           while [ "$attempt" -le 3 ]; do
-            if (cd android && ./gradlew --no-daemon --max-workers=2 assembleDebug); then
+            if (cd android && ./gradlew --no-daemon --max-workers=2 --init-script "$RUNNER_TEMP/bookpos-maven-mirror.init.gradle" assembleDebug); then
               exit 0
             fi
             if [ "$attempt" -eq 3 ]; then
