@@ -1,46 +1,61 @@
-BookPOS v1.2.44 — release verification status
+BookPOS — production verification report
 Verification date: 2026-12-14
-Main branch commit: 94ee9a1cc7a2d2e15b940a5ae5a3970ce26aeab2
+Verified application source commit: e3105c24fb318c0f552624e85fb644405e4cf0e7
+Latest published Windows release: v1.2.55
+The report/documentation commit follows the verified source commit; application test evidence below is tied to the source SHA above.
 
-AUTOMATED VERIFICATION
-- Automated tests: 196 passed, 0 failed (GitHub Actions run 49137310165; Node.js 24).
-- Production Vite build: passed (run 49137310165).
-- Dependency audit: passed; npm audit reports 0 vulnerabilities.
-- CodeQL security-extended analysis: both Actions and JavaScript/TypeScript jobs passed (run 49137310227).
-- GitHub Pages build and deploy: both jobs passed (run 49137310291).
-- Windows installer and portable EXE packaging: both jobs passed; release publishing completed (run 49136008489).
-- Android native build: APK artifact built successfully (run 49136008489); because permanent signing secrets were not configured, this remains a debug-signed preview. Signed APK/AAB release steps were correctly skipped.
-- Chromium responsive regression previously passed at 10 widths (320, 360, 390, 430, 600, 768, 1024, 1280, 1440 and 1920 CSS px) across 12 workspaces: dashboard, POS, sales, books, customers, suppliers, expenses, reports, ledger, accounting, users and settings. No page-level horizontal overflow was found; mobile POS inputs meet 16px font and 44px touch-height targets.
+AUTOMATED QUALITY
+- Unit/integration tests: 202 passed, 0 failed (GitHub Actions run 49226066003; Node.js 24).
+- Production Vite build: passed (run 49226066003).
+- Locked dependency security audit: passed; npm audit found 0 vulnerabilities (verification run 49226066023).
+- CodeQL security-extended checks: JavaScript/TypeScript PASS and GitHub Actions PASS (run 49226066043).
+- Chromium end-to-end responsive test: 1 passed (run 49226066023). The test exercised first-run owner/store setup and all 12 workspaces at 10 widths: 320, 360, 390, 430, 600, 768, 1024, 1280, 1440 and 1920 CSS px. It seeded long product/customer/supplier/invoice data, checked page overflow and visible element alignment, and checked mobile POS input size.
+- Native packaging verification: Android preview APK and Windows installer/portable packaging all completed successfully (run 49226066023).
+- Latest release pipeline: Windows EXE job PASS, Android APK job PASS, GitHub Release publication PASS (run 49226066121; release v1.2.55).
+- WhatsApp tests include international number validation, consent gating, invoice payload, positive-balance reminder, HTTPS/server authentication, and provider failure handling. The 202-test total includes these tests.
 
-DEPLOYMENTS
+LIVE DEPLOYMENTS AND DOWNLOADS
 - Public GitHub Pages PWA: https://brainsparkbyzm-ai.github.io/BookPOS/
-- Official download page: https://brainsparkbyzm-ai.github.io/BookPOS/download.html
-- Vercel production deployment: READY from this exact main commit (deployment dpl_4wi8WVYdeTpgxNvV8Na12Mruv6Sv; build completed successfully).
-- Vercel aliases attached to that deployment: bookpos-kappa.vercel.app, bookpos-ziba-hub.vercel.app, bookpos-git-main-ziba-hub.vercel.app.
-- Vercel project currently reports SSO protection enabled for non-custom domains. Use the public GitHub Pages URL as the customer-facing entry point unless Vercel access policy/custom-domain behavior is separately confirmed.
-- External HTTP smoke checks could not be run from this execution environment because outbound DNS resolution was unavailable. Deployment provider status and build logs report READY/success; this is not the same as a browser-based public availability check.
+- Official dynamic download page: https://brainsparkbyzm-ai.github.io/BookPOS/download.html
+- Windows Setup v1.2.55: https://github.com/brainsparkbyzm-ai/BookPOS/releases/download/v1.2.55/BookPOS-Windows-Setup.exe
+- Windows Portable v1.2.55: https://github.com/brainsparkbyzm-ai/BookPOS/releases/download/v1.2.55/BookPOS-Windows-Portable.exe
+- Release page: https://github.com/brainsparkbyzm-ai/BookPOS/releases/tag/v1.2.55
+- Android debug preview ZIP (not production signed): https://github.com/brainsparkbyzm-ai/BookPOS/actions/runs/49226066121/artifacts/16721814621
+- WhatsApp integration setup: https://github.com/brainsparkbyzm-ai/BookPOS/blob/main/WHATSAPP-SETUP.md
+- Vercel deployment: READY from the verified application source commit (deployment dpl_Bi9TPDjtmfD5HZ5SrzErFxeSCyiu; source SHA e3105c24fb318c0f552624e85fb644405e4cf0e7).
+- Vercel aliases: bookpos-kappa.vercel.app, bookpos-ziba-hub.vercel.app, bookpos-git-main-ziba-hub.vercel.app. Vercel project access policy reports SSO protection for non-custom domains, so use the public GitHub Pages app for customer access unless the custom-domain/access policy is verified separately.
+- Deployment providers report successful Pages deployment and Vercel READY. An independent public browser/HTTP smoke check was not available from this execution environment; do not treat provider deployment status as proof of every public network path.
+
+WHATSAPP FUNCTIONALITY ADDED
+- Customer records now have a separate international WhatsApp number and an opt-in checkbox that is off by default.
+- Consent timestamp and staff username are stored; grant/revocation is recorded in the append-only audit store.
+- Consent is invalidated when the WhatsApp number changes; the new number requires a new explicit opt-in action.
+- Sales History can send an approved invoice template to an opted-in customer.
+- Customer list/account can send a due reminder only when the balance is positive and consent is valid.
+- Pending, accepted and failed events are recorded in the audit store. The accepted event includes the Meta message ID and only the last four phone digits; it means Meta accepted the API request, NOT that the message was delivered or read.
+- The client sends to the configured BookPOS sync server; Meta access credentials remain server-side. Audit is included in cloud snapshot sync.
+- Live WhatsApp sending was not tested: an owner-controlled HTTPS sync-server host, Meta Business credentials, phone-number ID, approved templates/language, per-store token and customer consent are still required. No delivery-status webhook is configured.
 
 SECURITY CONTROLS VERIFIED OR PRESENT
-- CSP and browser security response headers.
+- CSP and browser security headers.
 - Electron context isolation, sandbox, disabled Node integration, secure app protocol and navigation allowlist.
-- PBKDF2-SHA256 local password hashes, failed-login lockout, idle/absolute session expiry and local role-based access.
-- HTTPS-only sync transport, per-store bearer tokens, CORS allowlist, rate limiting, schema validation, revision conflict handling and local token exclusion.
-- npm lockfile audit blocks high/critical dependency advisories.
-- Sync-server tests cover WhatsApp POST CORS preflight, strict JSON media types, proxy-safe per-store quotas, token comparison and bounded in-memory rate limiting.
-- Thermal receipt regression verifies untrusted product, payment and date/time fields cannot inject ESC/POS control commands.
-- Encrypted backup export/restore uses AES-256-GCM and PBKDF2-SHA256; tests cover random salt/IV, wrong password, tampering and envelope validation.
-- Release tests prevent debug-signed Android previews from being attached to public GitHub Releases.
-- Private Android signing materials and generated native release output are excluded by repository ignore rules.
-- CodeQL security-extended analysis is enabled for JavaScript/TypeScript and GitHub Actions workflows.
+- PBKDF2-SHA256 password hashes, failed-login lockout, session expiry and local role-based access.
+- HTTPS sync transport, per-store bearer tokens, CORS allowlist, rate limiting, schema validation, revision conflict handling and local token exclusion.
+- Sync-server tests cover strict JSON media types, WhatsApp POST CORS preflight, per-store quotas, token comparison and bounded in-memory rate limiting.
+- Thermal receipt sanitization regression blocks ESC/POS control injection through untrusted data.
+- Encrypted export/restore uses AES-256-GCM + PBKDF2-SHA256; tests cover random salt/IV, wrong password, tampering and envelope bounds.
+- Release pipeline excludes debug-signed Android previews from public GitHub Releases.
+- CodeQL security-extended scanning is enabled for JavaScript/TypeScript and GitHub Actions.
 
-OWNER / DEVICE / EXTERNAL ITEMS STILL REQUIRED BEFORE CLAIMING FULL 10/10
-1. Android production signing and Play Store publication: owner must create and securely retain a permanent keystore, then configure BOOKPOS_ANDROID_KEYSTORE_BASE64, BOOKPOS_ANDROID_STORE_PASSWORD, BOOKPOS_ANDROID_KEY_ALIAS and BOOKPOS_ANDROID_KEY_PASSWORD as GitHub Actions secrets. Never commit the keystore or passwords.
-2. Multi-device Cloud Sync: deploy the existing sync server to an owner-controlled VPS/domain and configure its production HTTPS URL and per-store tokens. A static GitHub Pages/Vercel frontend does not itself provide durable cross-device sync.
-3. Physical 58mm/80mm thermal printer tests: verify paper width, margins, feed, cut and model-specific alignment on real hardware.
-4. Real Android/Windows camera scanner validation on target devices; automated browser coverage is not a substitute for camera hardware tests.
-5. Windows Authenticode code-signing certificate to remove unsigned-app SmartScreen warnings.
-6. Independent penetration test and production security review.
-7. iOS packaging/signing requires an Apple Developer account, signing assets and device validation.
-8. IndexedDB data is not encrypted at rest. Local role checks are client-side controls, not server-side identity enforcement; device access and OS account security remain important.
+OWNER / DEVICE / EXTERNAL REQUIREMENTS STILL OPEN
+1. Android production signing and Play Store release: owner must create and retain a permanent keystore and configure GitHub Actions secrets BOOKPOS_ANDROID_KEYSTORE_BASE64, BOOKPOS_ANDROID_STORE_PASSWORD, BOOKPOS_ANDROID_KEY_ALIAS and BOOKPOS_ANDROID_KEY_PASSWORD. The currently downloadable APK is a debug preview and is not update-stable.
+2. Windows Authenticode certificate is needed to sign the EXEs and remove unknown-publisher/SmartScreen warnings; current Windows executables are unsigned.
+3. Multi-device Cloud Sync and live WhatsApp require the existing sync server to be deployed by the owner to a persistent VPS/domain with HTTPS, per-store secrets and backups.
+4. Meta WhatsApp Business access token, phone-number ID, approved invoice/reminder templates and language must be configured on the server only. Obtain and record customer permission. Add delivery webhooks before representing accepted messages as delivered.
+5. Physical 58mm/80mm printer hardware validation (feed, margins, paper/cut and model-specific alignment) remains untested.
+6. Real Android/Windows device-camera barcode scans still need on-device validation; Chromium layout tests do not verify physical cameras.
+7. Independent penetration test and production security review remain pending.
+8. iOS packaging/signing requires an Apple Developer account, certificates and device testing.
+9. IndexedDB records are not encrypted at rest. Encrypted backups do not encrypt the live local database. Local role checks are client-side controls, not server-side identity enforcement.
 
-Do not describe the Android debug APK as a production-signed installer. Do not describe cloud sync, physical printer validation, iOS, code signing or an independent penetration test as complete until their external prerequisites and tests are finished.
+Do not label the whole product “10/10 fully production closed” until the owner/device/external items above are finished and verified. Do not describe a debug APK, unsigned Windows EXEs, unhosted sync, untested physical hardware, iOS or an independent penetration test as complete.
