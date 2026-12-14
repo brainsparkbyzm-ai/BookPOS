@@ -150,6 +150,20 @@ jobs:
               raise SystemExit("No Gradle repositories blocks found; refusing to build without configured Maven mirrors.")
           print("\n".join(changed))
           PY
+      - name: Create Gradle init script for Maven Central dependencies
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/bookpos-maven-mirror.init.gradle" <<'GRADLE'
+          def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories.maven { url = uri(mirrorUrl) }
+              settings.dependencyResolutionManagement.repositories.maven { url = uri(mirrorUrl) }
+          }
+          gradle.allprojects {
+              buildscript.repositories.maven { url = uri(mirrorUrl) }
+              repositories.maven { url = uri(mirrorUrl) }
+          }
+          GRADLE
       - name: Add camera permission for barcode scanning
         shell: bash
         run: |
@@ -250,7 +264,7 @@ jobs:
           run_gradle_build() {
             local attempt=1
             while [ "$attempt" -le 3 ]; do
-              if (cd android && ./gradlew --no-daemon "$@"); then
+              if (cd android && ./gradlew --no-daemon --init-script "$RUNNER_TEMP/bookpos-maven-mirror.init.gradle" "$@"); then
                 return 0
               fi
               if [ "$attempt" -eq 3 ]; then
