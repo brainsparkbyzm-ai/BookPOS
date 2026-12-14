@@ -1605,3 +1605,66 @@ button,a,input,select,textarea{touch-action:manipulation}
 .account-actions{flex-wrap:wrap}
 .account-actions button{min-height:36px}
 @media(max-width:760px){.whatsapp-consent-row{grid-column:1/-1}.account-actions{justify-content:flex-start}.account-actions button{flex:1 1 auto}}
+
+
+/* BookPOS Warm Minimal visual refinement — preserves all existing screens and layout. */
+:root{
+  --bp-ink:#173D2D;
+  --bp-sage:#858B55;
+  --bp-sage-dark:#687044;
+  --bp-ivory:#FFF8EC;
+  --bp-white:#FFFFFF;
+  --bp-brass:#D85C2D;
+  --bp-border:#E8DDCC;
+  --bp-text:#26382E;
+  --bp-muted:#6D7568;
+  --bp-soft:#F5EBDD;
+  --bp-green-soft:#EEF0E4;
+  --bp-gold-soft:#FCEBDD;
+  --bp-shadow:0 5px 18px rgba(23,61,45,.045);
+  color:var(--bp-text);
+  background:var(--bp-ivory);
+}
+html,body{background:var(--bp-ivory);color:var(--bp-text)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,:focus-visible{
+  outline-color:rgba(216,92,45,.42);
+}
+#app>.sidebar{background:var(--bp-ink);box-shadow:8px 0 24px rgba(23,61,45,.07)}
+.brand-mark,.nav.active{background:var(--bp-sage);box-shadow:none}
+.brand-copy>span,.nav.active .nav-icon{color:#F5EBDD}
+.app-header h1,.welcome-strip h2,.pos-intro h2,.panel-head h3,.panel h3,
+.metric strong,.quick b,.match b,.cart-line b,.cart-line>strong{color:var(--bp-ink)}
+.header-eyebrow,.section-eyebrow,.link,.search-wrap,.quick button>span,
+.metric-icon,.stock-row-icon,.stock-row>span{color:var(--bp-sage)}
+.metric,.panel,.quick button,.match,.global-search,.date-pill,.search,
+.search-wrap,.form input,.form select,.form textarea,.checkout input,.checkout select{
+  border-color:var(--bp-border);
+  box-shadow:none;
+}
+.metric-green,.metric-brass,.metric-warning{background:#fff}
+.metric:after{background:rgba(133,139,85,.055)}
+.primary{background:#D85C2D;color:#fff;box-shadow:0 3px 8px rgba(216,92,45,.12)}
+.primary:hover{background:#BD4D25;box-shadow:0 5px 12px rgba(216,92,45,.16)}
+.secondary{border-color:var(--bp-border);background:#fff;color:var(--bp-ink)}
+.secondary:hover,.quick button:hover,.match:hover{border-color:#D8BBA7;background:#FFFCF6;box-shadow:none}
+.danger-btn{box-shadow:none}
+.count,.panel-period,.mini{background:var(--bp-soft);border-color:var(--bp-border);color:var(--bp-ink)}
+.metric-icon,.quick button>span,.product-tile-icon,.stock-row-icon,.stock-row>span{
+  background:var(--bp-soft);color:var(--bp-sage)
+}
+.metric-brass .metric-icon,.metric-warning .metric-icon{background:#FCEBDD;color:#D85C2D}
+.match strong,.journal-balance,.positive{color:var(--bp-sage)}
+.search:focus,.form input:focus,.form select:focus,.checkout input:focus,.checkout select:focus,
+.search-wrap:focus-within{border-color:var(--bp-brass);box-shadow:0 0 0 3px rgba(216,92,45,.09)}
+.today-summary{background:var(--bp-ink)}
+.today-summary strong{color:#F5EBDD}
+.sidebar-slider,.sidebar-reopen{border-color:rgba(232,221,204,.3)}
+.sidebar-reopen:hover{background:var(--bp-sage)}
+.nav:hover{background:rgba(255,255,255,.08)}
+.panel,.metric{border-radius:13px}
+.form input,.form select,.form textarea,.checkout input,.checkout select,.search{
+  border-radius:9px
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
