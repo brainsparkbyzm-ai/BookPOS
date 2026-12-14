@@ -1593,3 +1593,15 @@ button,a,input,select,textarea{touch-action:manipulation}
   .actions{align-items:stretch}
   .actions button{min-height:44px}
 }
+
+/* Customer WhatsApp consent controls */
+.whatsapp-consent-row{display:flex!important;align-items:flex-start;gap:10px;min-height:46px;padding:11px 12px;border:1px solid var(--bp-border);border-radius:10px;background:#F8FAF7;color:var(--bp-text)!important}
+.whatsapp-consent-row input[type="checkbox"]{flex:0 0 18px;width:18px!important;height:18px;min-height:18px;margin:1px 0 0;padding:0;accent-color:var(--bp-sage)}
+.whatsapp-consent-row>span{display:block;min-width:0}
+.whatsapp-consent-row b,.whatsapp-consent-row small{display:block}
+.whatsapp-consent-row b{color:var(--bp-ink);font-size:10px;font-weight:900}
+.whatsapp-consent-row small{margin-top:4px;color:#65756C;font-size:9px;font-weight:600;line-height:1.5}
+.whatsapp-consent-row:focus-within{border-color:var(--bp-sage);box-shadow:0 0 0 3px rgba(47,111,98,.09)}
+.account-actions{flex-wrap:wrap}
+.account-actions button{min-height:36px}
+@media(max-width:760px){.whatsapp-consent-row{grid-column:1/-1}.account-actions{justify-content:flex-start}.account-actions button{flex:1 1 auto}}
