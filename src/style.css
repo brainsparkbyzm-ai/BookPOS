@@ -1867,3 +1867,304 @@ button:disabled{transform:none!important;box-shadow:none!important}
     scroll-behavior:auto!important
   }
 }
+
+
+/* BookPOS Signature Redesign — Cream / Walnut / Deep Navy */
+:root{
+  --bp-ink:#142C46;
+  --bp-sage:#91603D;
+  --bp-sage-dark:#70472E;
+  --bp-ivory:#F5EEE5;
+  --bp-white:#FFFCF8;
+  --bp-brass:#B96C3C;
+  --bp-border:#E6D7C7;
+  --bp-text:#2E2B28;
+  --bp-muted:#82776E;
+  --bp-soft:#EFE3D6;
+  --bp-green-soft:#E9DED2;
+  --bp-gold-soft:#F4E6D7;
+  --bp-shadow:0 9px 26px rgba(20,44,70,.065);
+  color:var(--bp-text);
+  background:var(--bp-ivory);
+}
+html,body{background:var(--bp-ivory);color:var(--bp-text)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,:focus-visible{
+ outline-color:rgba(185,108,60,.55);
+}
+#app{background:var(--bp-ivory)}
+#app>.sidebar{
+ background:linear-gradient(180deg,#102A43 0%,#18334D 100%);
+ border-right:1px solid rgba(255,255,255,.08);
+ box-shadow:10px 0 30px rgba(16,42,67,.16);
+}
+.brand-mark{background:linear-gradient(145deg,#A96F43,#7C4C30);color:#FFF4E6}
+.brand-copy>span{color:#D8A77E}
+.brand-copy small{color:#C4B4A5}
+.nav-caption{color:#B5A99D}
+.nav{color:#E5E0D9}
+.nav .nav-icon{color:#C9B9A8}
+.nav.active{
+ background:linear-gradient(100deg,#9B5C32,#77452C);
+ color:#fff;
+ box-shadow:inset 3px 0 0 #E7C7A7,0 7px 18px rgba(0,0,0,.12);
+}
+.nav.active .nav-icon{color:#FFF0DB}
+.nav:hover{background:rgba(255,255,255,.10);color:#fff}
+.side-foot{border-top-color:rgba(255,255,255,.13);color:#F0E9E1}
+.side-foot small{color:#BEB1A4}
+#app>main{
+ padding:26px 34px 48px 292px!important;
+ transition:padding .28s ease;
+}
+#app>.sidebar.sidebar-off~main{padding-left:34px!important}
+#app>main:has(#saleSearch){padding-left:292px!important}
+#app>.sidebar.sidebar-off~main:has(#saleSearch){padding-left:34px!important}
+.app-header{border-bottom-color:var(--bp-border);margin-bottom:22px;padding-bottom:16px}
+.header-eyebrow,.section-eyebrow{color:#94613E}
+.app-header h1,.welcome-strip h2,.pos-intro h2,.panel-head h3,.panel h3,
+.metric strong,.quick b,.match b,.cart-line b,.cart-line>strong{color:var(--bp-ink)}
+.header-context>p,.panel-head p{color:var(--bp-muted)}
+.global-search,.date-pill,.search,.search-wrap,.form input,.form select,.form textarea,
+.checkout input,.checkout select,.report-range-label select,.user-role-select{
+ background:#FFFEFC;border-color:var(--bp-border);color:var(--bp-text);
+}
+.global-search>span,.search-wrap>span{color:#94613E}
+.global-search kbd{background:#F2E8DD;border-color:var(--bp-border);color:#746457}
+.store-avatar{background:var(--bp-ink);border-color:#CDA982;color:#F4DCC3}
+.date-pill{color:#6C5B4B}
+.page-content{gap:18px}
+.page-content>.panel,.page-content .panel{
+ background:var(--bp-white);border-color:var(--bp-border);box-shadow:var(--bp-shadow);
+ border-radius:17px;
+}
+.panel{padding:20px}
+.panel-head{margin-bottom:16px}
+.panel-head h3,.panel h3{font-size:15px;letter-spacing:-.25px}
+.panel-head p{font-size:10px;line-height:1.55}
+.metric{
+ background:linear-gradient(145deg,#FFFEFC 0%,#F7F0E7 100%);
+ border-color:var(--bp-border);border-radius:16px;box-shadow:var(--bp-shadow);
+}
+.metric:after{background:rgba(145,96,61,.075)}
+.metric-icon{background:#EFE1D3;color:#895735}
+.metric-green,.metric-brass,.metric-warning{background:linear-gradient(145deg,#FFFEFC,#F6EEE5)}
+.metric-green .metric-icon,.metric-sage .metric-icon{background:#EDE0D2;color:#805438}
+.metric-brass .metric-icon,.metric-warning .metric-icon{background:#F3E2D1;color:#A75E30}
+.header-eyebrow span{color:#B7A18C}
+.primary,.checkout-button,.billing-scan-button{
+ background:var(--bp-ink);color:#fff;border-color:var(--bp-ink);
+ box-shadow:0 5px 13px rgba(20,44,70,.14);
+}
+.primary:hover,.checkout-button:hover,.billing-scan-button:hover{
+ background:#203F5D;border-color:#203F5D;box-shadow:0 8px 18px rgba(20,44,70,.18);
+}
+.secondary,.mini{
+ background:#F8F1E9;border-color:#DDCBB8;color:var(--bp-ink);
+}
+.secondary:hover,.mini:hover{
+ background:#EFE2D4;border-color:#C8A98B;color:#142C46;
+}
+.link{color:#895735}
+.link:hover{color:#603B27}
+.danger-btn,.mini.danger{color:#A5433C}
+.count,.panel-period{background:#F1E5D8;border-color:#E2D0BD;color:#785239}
+.notice{border-color:#E6D7C7}
+.table-wrap{
+ border:1px solid var(--bp-border);border-radius:13px;background:#FFFEFC;
+ box-shadow:0 3px 12px rgba(20,44,70,.035);
+}
+.table-wrap table{border-collapse:separate;border-spacing:0}
+.table-wrap thead th{
+ background:#F1E7DC;color:#6C503B;font-size:9px;font-weight:900;
+ letter-spacing:.055em;text-transform:uppercase;border-bottom:1px solid #E5D5C5;
+}
+.table-wrap td,.table-wrap th{border-bottom:1px solid #EFE5DA;vertical-align:middle}
+.table-wrap tbody tr:nth-child(even){background:#FFFBF6}
+.table-wrap tbody tr:hover{background:#F5EBDD}
+.table-wrap tbody tr:last-child td{border-bottom:0}
+.table-wrap td{color:#403A34;font-size:11px;line-height:1.5}
+.empty{border:1px dashed #DCCAB7;border-radius:12px;background:#FAF5EE;color:#85776A;padding:20px}
+.form,.checkout{gap:14px}
+.form label,.checkout label{
+ color:#584B40;font-size:11px;font-weight:800;line-height:1.45;
+}
+.form input,.form select,.form textarea,.checkout input,.checkout select,.checkout textarea,.search{
+ min-height:42px;border:1px solid #E2D2C1;border-radius:10px;
+ background:#FFFEFC;color:#2E2B28;box-shadow:inset 0 1px 1px rgba(20,44,70,.025);
+}
+.form input:focus,.form select:focus,.form textarea:focus,.checkout input:focus,
+.checkout select:focus,.checkout textarea:focus,.search:focus,.search-wrap:focus-within{
+ border-color:#B67A50;box-shadow:0 0 0 3px rgba(185,108,60,.11);outline:0;
+}
+.modal{border:1px solid var(--bp-border);border-radius:18px;background:#FFFCF8;box-shadow:0 24px 70px rgba(20,35,50,.24)}
+.shade{background:rgba(14,30,46,.58)}
+.auth-card{border:1px solid var(--bp-border);border-radius:22px;background:#FFFCF8;box-shadow:0 22px 60px rgba(20,44,70,.14)}
+.auth-brand{color:var(--bp-ink)}
+.sidebar-reopen{background:var(--bp-ink);border-color:#B88A64}
+.today-summary{background:linear-gradient(110deg,#142C46,#23415D);color:#F5EEE5}
+.today-summary strong{color:#E8C7A6}
+.stock-row-icon,.stock-row>span,.product-tile-icon{background:#EFE2D5;color:#8E5B38}
+.stock-row strong{color:#98623C}
+.match,.people-card,.supplier-profile-details,.inventory-category-card{
+ background:#FFFCF8;border-color:var(--bp-border);
+}
+.match:hover,.people-card:hover,.quick button:hover{border-color:#C9A98B;background:#FFF9F2}
+.people-card{box-shadow:0 5px 18px rgba(20,44,70,.045);border-radius:15px}
+.people-card-balance{background:#F2E6D9;color:#795238}
+.people-card-balance.is-clear{background:#E9E5DA;color:#58634A}
+.supplier-profile-details{background:#F8F1E9;border-color:#E5D5C4}
+.supplier-profile-main small{color:#8B6C53}
+.supplier-profile-main strong{color:var(--bp-ink)}
+.supplier-profile-main span{color:#51483F}
+.supplier-movement-note{background:#F2E8DE;color:#746252}
+.supplier-bill-status.paid{background:#E7EFE8;color:#35634B}
+.supplier-bill-status.pending{background:#F5E8D8;color:#91603D}
+.inventory-stat-card{
+ border-color:var(--bp-border);background:#FFFCF8;color:var(--bp-ink);border-radius:16px;
+ box-shadow:0 5px 17px rgba(20,44,70,.045);
+}
+.inventory-stat-card.active{border-color:#A66D45;background:#F8EEE3;box-shadow:0 0 0 3px rgba(145,96,61,.10)}
+.inventory-stat-card small,.inventory-category-total,.inventory-category-health{color:#837365}
+.inventory-category-card{border-radius:15px;box-shadow:0 4px 16px rgba(20,44,70,.04)}
+.inventory-category-card[open] summary{background:#F5EBDD;border-bottom-color:var(--bp-border)}
+.inventory-category-product{border-bottom-color:#EFE5DA}
+.inventory-category-stock{background:#E8EDE5;color:#4F6548}
+.inventory-category-stock.low{background:#F5E8D9;color:#94603A}
+.inventory-category-stock.out{background:#F8E8E5;color:#A5433C}
+.inventory-control-toolbar{background:#FFFCF8;border-color:var(--bp-border);box-shadow:var(--bp-shadow)}
+.inventory-panel,.sales-history-panel,.supplier-workspace-panel,.supplier-purchase-control-panel,
+.supplier-bills-panel,.supplier-movement-panel,.people-panel,.report-filter-panel{border-radius:17px}
+.settings-mark{background:#EFE2D5;color:#8C5A38}
+.settings-warning{background:#F7EBDD;border-color:#E3CBB5}
+.settings-notice{background:#F4EBDD;border-color:#E6D7C7}
+.statement-row{border-bottom-color:#EEE3D8;color:#6C5B4D}
+.statement-row b{color:var(--bp-ink)}
+.statement-total{background:#F3E7DB;border-radius:11px;padding:10px 12px}
+.statement-total .statement-row{border:0}
+.journal-line-head{background:#F1E6DA;color:#74573F}
+.journal-line{border-bottom-color:#E9DCCC}
+.journal-line input,.journal-line select{background:#FFFEFC;border-color:#E1D0BE}
+.status-pill,.stock-badge{border-radius:999px}
+.chart-legend i{background:#94613E}
+.sales-chart svg polyline{stroke:#94613E}
+.sales-chart svg path{opacity:.95}
+.sales-chart svg stop{stop-color:#94613E}
+.chart-labels{color:#8B7B6C}
+.pos-intro{padding:18px 20px;border:1px solid var(--bp-border);border-radius:16px;background:linear-gradient(110deg,#FBF6EF,#F0E3D5)}
+.pos-intro h2{color:var(--bp-ink)}
+.pos-live{color:#735038}
+.pos-product-searchbar{
+ background:#FFFCF8;border:1px solid var(--bp-border);border-radius:16px;
+ box-shadow:var(--bp-shadow);
+}
+.pos-cart-panel{
+ background:#FFFCF8;border:1px solid var(--bp-border);box-shadow:0 12px 32px rgba(20,44,70,.08);
+}
+.bill-header-meta span{
+ background:#F5EBDD;border-color:#E7D7C6;border-radius:10px;
+}
+.bill-header-meta small{color:#8A7563}
+.bill-line{border-bottom-color:#EDE0D3}
+.total,.pos-cart-panel .total{background:#F0E2D4;border:1px solid #E0C7AE;border-radius:12px;color:var(--bp-ink)}
+.checkout{border-top-color:#E8D9C9}
+.checkout-button{background:#8C502E;border-color:#8C502E}
+.checkout-button:hover{background:#713E25;border-color:#713E25}
+.cart-line{border-bottom-color:#EFE4D9}
+.qty button{background:#F0E4D7;border-color:#E3D1BE;color:#68462E}
+.pos-products-column .match{border-radius:14px}
+.pos-products-column .match:hover{box-shadow:0 10px 24px rgba(20,44,70,.09)}
+/* Dashboard composition based on the approved BookPOS reference */
+.dashboard-clean-page{width:100%;max-width:none;margin:0 auto 22px;gap:18px}
+.dashboard-clean-welcome{
+ position:relative;isolation:isolate;overflow:hidden;
+ min-height:126px;padding:25px 28px;border:1px solid #E5D3C0;border-radius:18px;
+ background:linear-gradient(105deg,#FFFDF9 0%,#F8F0E6 62%,#EAD9C6 100%);
+ box-shadow:0 8px 22px rgba(20,44,70,.055);
+}
+.dashboard-clean-welcome:after{
+ position:absolute;z-index:-1;content:"";right:5%;top:-72px;width:250px;height:250px;border-radius:50%;
+ background:radial-gradient(circle,rgba(183,124,77,.20),rgba(183,124,77,0) 68%);
+}
+.dashboard-clean-welcome .section-eyebrow{color:#9A653F}
+.dashboard-clean-welcome h2{margin:8px 0 6px;color:#142C46;font-size:clamp(25px,2.4vw,34px);letter-spacing:-1.05px}
+.dashboard-clean-slogan{color:#8C5634;font-size:14px;font-weight:800}
+.dashboard-clean-description{margin-top:5px;color:#827467;font-size:11px}
+.dashboard-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.dashboard-metrics .metric{min-height:112px}
+.dashboard-overview-grid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(330px,.88fr);gap:16px;align-items:stretch}
+.dashboard-sales-overview,.dashboard-insights-panel{min-width:0}
+.dashboard-sales-overview .sales-chart{padding-top:6px}
+.dashboard-panel-tag{display:inline-flex;align-items:center;min-height:27px;padding:5px 9px;border-radius:8px;background:#F0E4D8;color:#76553D;font-size:8px;font-weight:900;letter-spacing:.08em;white-space:nowrap}
+.dashboard-insights-panel .panel-head{align-items:flex-start}
+.dashboard-stock-list{display:grid;gap:1px}
+.dashboard-stock-row{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 0;border-bottom:1px solid #EFE4D9}
+.dashboard-stock-row:last-child{border-bottom:0}
+.dashboard-stock-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#F0E3D6;color:#875735;font-size:15px}
+.dashboard-stock-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.dashboard-stock-copy b{overflow:hidden;color:#253A50;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.dashboard-stock-copy small{color:#948576;font-size:8px}
+.dashboard-stock-level{white-space:nowrap;font-size:9px}
+.dashboard-stock-level.is-low{color:#98623C}
+.dashboard-stock-level.is-out{color:#A5433C}
+.dashboard-financial-summary{margin-top:14px;padding:13px;border:1px solid #E8D9C9;border-radius:12px;background:#F8F1E9}
+.dashboard-financial-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.dashboard-financial-heading>b{color:var(--bp-ink);font:800 11px 'Manrope',sans-serif}
+.dashboard-financial-summary .statement-row{padding:7px 0;font-size:9px}
+.dashboard-financial-summary .statement-total{margin-top:7px;padding:6px 9px;background:#EAD8C6}
+.dashboard-clean-actions{grid-template-columns:minmax(0,1.55fr) minmax(220px,.75fr);gap:14px}
+.dashboard-start-sale,.dashboard-add-product{border-radius:16px}
+.dashboard-start-sale{background:linear-gradient(115deg,#142C46,#24435E);border-color:#142C46;box-shadow:0 10px 25px rgba(20,44,70,.14)}
+.dashboard-action-icon{background:rgba(255,255,255,.12);color:#E9C7A7}
+.dashboard-action-copy small{color:#E4C2A0}
+.dashboard-action-copy em{color:#D8E1E8}
+.dashboard-add-product{background:#FFFCF8;border-color:var(--bp-border);box-shadow:0 5px 16px rgba(20,44,70,.045)}
+.dashboard-add-icon{background:#F0E3D6;color:#8D5B37}
+.dashboard-add-arrow{color:#8C5836}
+.dashboard-return-panel .search{width:100%;max-width:520px}
+.dashboard-clean-recent{padding:20px}
+.dashboard-clean-recent .table-wrap{margin-top:10px}
+.dashboard-clean-recent .panel-head{align-items:center}
+.dashboard-clean-recent .panel-head .secondary{white-space:nowrap}
+@media(min-width:761px){
+ #app>main{min-height:100vh}
+ #app>.sidebar.sidebar-off~main{padding-left:34px!important}
+}
+@media(max-width:1100px){
+ .dashboard-overview-grid{grid-template-columns:minmax(0,1fr)}
+ .dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pos-grid{grid-template-columns:minmax(0,1fr)!important}
+ .pos-cart-panel{position:static!important}
+}
+@media(max-width:760px){
+ #app>main,#app>.sidebar.sidebar-off~main,#app>main:has(#saleSearch){
+  padding:76px max(14px,env(safe-area-inset-right,0px)) 34px max(14px,env(safe-area-inset-left,0px))!important;
+ }
+ .dashboard-clean-page{gap:13px}
+ .dashboard-clean-welcome{min-height:110px;padding:20px 17px;border-radius:15px}
+ .dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .dashboard-metrics .metric{min-height:100px;padding:11px}
+ .dashboard-overview-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .dashboard-clean-actions{grid-template-columns:minmax(0,1fr);gap:11px}
+ .dashboard-start-sale{padding:18px 16px;gap:12px}
+ .dashboard-action-icon{width:47px;height:47px;flex-basis:47px}
+ .dashboard-action-copy strong{font-size:19px}
+ .dashboard-add-product{min-height:124px;padding:16px}
+ .dashboard-clean-recent{padding:14px}
+ .dashboard-clean-recent .panel-head{align-items:flex-start;flex-direction:column}
+ .dashboard-clean-recent .panel-head .secondary{width:100%}
+ .dashboard-stock-row{gap:8px}
+ .dashboard-financial-summary{padding:11px}
+ .panel{padding:15px}
+}
+@media(max-width:420px){
+ .dashboard-metrics{gap:7px}
+ .dashboard-metrics .metric{padding:10px;min-height:96px}
+ .dashboard-stock-level{font-size:8px}
+ .panel-head>.actions{width:100%}
+ .panel-head>.actions>*{flex:1 1 110px}
+}
+@media(prefers-reduced-motion:reduce){
+ .page-content>.panel,.page-content>*{animation:none!important}
+}
+
+/* End BookPOS Signature Redesign */
