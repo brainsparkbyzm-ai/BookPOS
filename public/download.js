@@ -35,12 +35,12 @@
       const response=await fetch(apiRoot+'/actions/workflows/package-apps.yml/runs?branch=main&per_page=12',{headers});
       if(!response.ok)throw new Error('Android workflow list unavailable');
       const data=await response.json();
-      const runs=data.workflow_runs||[];
+      const runs=(data.workflow_runs||[]).filter(run=>run.status==='completed'&&run.conclusion==='success');
       for(const run of runs.slice(0,10)){
         const artifactsResponse=await fetch(run.artifacts_url,{headers});
         if(!artifactsResponse.ok)continue;
         const artifacts=await artifactsResponse.json();
-        const artifact=(artifacts.artifacts||[]).find(item=>item.name==='BookPOS-Android-APK'&&!item.expired);
+        const artifact=(artifacts.artifacts||[]).find(item=>item.name==='BookPOS-Android-Preview-APK'&&!item.expired);
         if(!artifact)continue;
         const link=document.getElementById('androidDownload');
         link.href='https://github.com/'+owner+'/'+repo+'/actions/runs/'+run.id+'/artifacts/'+artifact.id;
