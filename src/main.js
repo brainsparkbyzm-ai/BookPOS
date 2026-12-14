@@ -1,7 +1,7 @@
 
 import QRCode from 'qrcode';
 import { extractSupplierBillText } from './modules/ocr.js';
-import {all,put,remove,exportAll,importAll,clearAll,saveSaleAtomic,saveReturnAtomic,savePurchaseAtomic,savePurchaseBatchAtomic,saveLedgerEntryAtomic,saveExpenseAtomic,ensureAccountingSetup,saveJournalAtomic} from './modules/db.js';
+import {all,put,remove,exportAll,importAll,clearAll,resetLocalUserAccountsForRecovery,saveSaleAtomic,saveReturnAtomic,savePurchaseAtomic,savePurchaseBatchAtomic,saveLedgerEntryAtomic,saveExpenseAtomic,ensureAccountingSetup,saveJournalAtomic} from './modules/db.js';
 import {id,today,month,esc,money,num,download,csv,calculateBill} from './modules/utils.js';
 import {receipt,prepareReceiptWindow,printLabel,normalizeReceiptWebsite} from './modules/print.js';
 import {scanWithCamera} from './modules/scanner.js';
@@ -1930,7 +1930,7 @@ function showStoreProfileSetupIfNeeded(){
 }
 function showAuthenticationScreen(){
  const users=state.users||[],active=users.filter(user=>user.active!==false),firstRun=users.length===0;
- document.querySelector('#app').innerHTML=`<main class="auth-shell auth-center"><section class="auth-card"><div class="auth-brand"><span>▤</span><div><b>BookPOS</b><small>SMART BOOKSTORE MANAGEMENT</small></div></div><span class="section-eyebrow">${firstRun?'FIRST-TIME SECURITY SETUP':'SECURE LOCAL SIGN IN'}</span><h1>${firstRun?'Create your owner account':'Welcome back'}</h1><p>${firstRun?'Create the first Administrator account for this BookPOS device.':'Sign in with your assigned BookPOS username and password.'}</p><form id="authForm" class="form">${firstRun?`<label class="wide">Your name<input name="name" required maxlength="80" autocomplete="name"></label>`:''}<label class="wide">Username<input name="username" required maxlength="40" autocomplete="username"></label><label class="wide">Password<input name="password" type="password" required minlength="10" autocomplete="${firstRun?'new-password':'current-password'}"></label>${firstRun?'<label class="wide">Confirm password<input name="confirm" type="password" required minlength="10" autocomplete="new-password"></label>':''}<div class="wide"><button class="primary full" id="authSubmit">${firstRun?'Create Administrator account':'Sign in to BookPOS'}</button></div></form><div class="wide pwa-install-area"><button type="button" class="secondary full" id="installBookPOS">Install BookPOS on this device</button><small class="muted" id="pwaInstallStatus">Open Chrome menu → Install BookPOS or Add to Home screen.</small></div><small class="auth-footnote">Passwords are PBKDF2-SHA256 hashed in this browser. This is local-device access control; it does not encrypt IndexedDB or replace server-side authentication.</small>${!active.length&&users.length?'<p class="auth-error">No active user account is available. Restore a backup with an active administrator or contact your system administrator.</p>':''}<p class="auth-error" id="authError" role="alert"></p></section></main>`;
+ document.querySelector('#app').innerHTML=`<main class="auth-shell auth-center"><section class="auth-card"><div class="auth-brand"><span>▤</span><div><b>BookPOS</b><small>SMART BOOKSTORE MANAGEMENT</small></div></div><span class="section-eyebrow">${firstRun?'FIRST-TIME SECURITY SETUP':'SECURE LOCAL SIGN IN'}</span><h1>${firstRun?'Create your owner account':'Welcome back'}</h1><p>${firstRun?'Create the first Administrator account for this BookPOS device.':'Sign in with your assigned BookPOS username and password.'}</p><form id="authForm" class="form">${firstRun?`<label class="wide">Your name<input name="name" required maxlength="80" autocomplete="name"></label>`:''}<label class="wide">Username<input name="username" required maxlength="40" autocomplete="username"></label><label class="wide">Password<input name="password" type="password" required minlength="10" autocomplete="${firstRun?'new-password':'current-password'}"></label>${firstRun?'<label class="wide">Confirm password<input name="confirm" type="password" required minlength="10" autocomplete="new-password"></label>':''}<div class="wide"><button class="primary full" id="authSubmit">${firstRun?'Create Administrator account':'Sign in to BookPOS'}</button></div></form>${!firstRun?`<div class="wide pwa-install-area recovery-access"><button type="button" class="secondary full" id="recoverLocalAccess">Forgot owner login? Recover access</button><small class="muted">Reset local sign-in accounts only. Store records remain on this device.</small></div>`:'' }<div class="wide pwa-install-area"><button type="button" class="secondary full" id="installBookPOS">Install BookPOS on this device</button><small class="muted" id="pwaInstallStatus">Open Chrome menu → Install BookPOS or Add to Home screen.</small></div><small class="auth-footnote">Passwords are PBKDF2-SHA256 hashed in this browser. This is local-device access control; it does not encrypt IndexedDB or replace server-side authentication.</small>${!active.length&&users.length?'<p class="auth-error">No active user account is available. Restore a backup with an active administrator or contact your system administrator.</p>':''}<p class="auth-error" id="authError" role="alert"></p></section></main>`;
  document.querySelector('#authForm').onsubmit=async event=>{
   event.preventDefault();const data=Object.fromEntries(new FormData(event.target));const error=document.querySelector('#authError');error.textContent='';
   try{
@@ -1938,6 +1938,31 @@ function showAuthenticationScreen(){
    const username=data.username.trim().toLowerCase();const lockedUntil=getLoginLockout(username);if(lockedUntil)throw new Error(`Too many failed attempts. Try again in ${Math.ceil((lockedUntil-Date.now())/60000)} minutes.`);const user=active.find(row=>row.username.toLowerCase()===username);if(!user||!await verifyPassword(data.password,user.passwordRecord)){const locked=recordFailedLogin(username);if(locked)throw new Error('Too many failed attempts. This username is locked for 15 minutes.');throw new Error('Username or password is incorrect.');}clearLoginFailures(username);currentUser=createSession(user);installSessionGuard();view='dashboard';if(!showStoreProfileSetupIfNeeded())render();
   }catch(err){error.textContent=err.message;}
  };
+ document.querySelector('#recoverLocalAccess')?.addEventListener('click',async event=>{
+  const button=event.currentTarget;
+  const confirmed=window.confirm('Recover BookPOS access on this browser? This removes all saved local login accounts, then lets you create a new Owner account. Books, sales, stock, customers, suppliers, expenses, accounting, settings and audit history will be kept. This does not recover or change accounts on other devices.');
+  if(!confirmed)return;
+  const phrase=window.prompt('To confirm, type RECOVER BOOKPOS exactly. No business records will be erased.');
+  if(phrase!=='RECOVER BOOKPOS'){
+   if(phrase!==null)window.alert('Recovery cancelled. The confirmation phrase did not match.');
+   return;
+  }
+  button.disabled=true;
+  try{
+   await resetLocalUserAccountsForRecovery({
+    id:id('LOG'),date:new Date().toISOString(),action:'Recover local owner access',
+    detail:'Local user accounts reset; business records and audit history preserved.'
+   });
+   clearTimeout(sessionIdleTimer);sessionIdleTimer=null;clearSession();currentUser=null;cart=[];
+   await refresh();
+   showAuthenticationScreen();
+   window.alert('Access reset successfully. Create your new Owner account now. Your books, sales, stock and accounting data were kept.');
+  }catch(recoveryError){
+   const message=document.querySelector('#authError');
+   if(message)message.textContent='Access recovery failed: '+recoveryError.message;
+   button.disabled=false;
+  }
+ });
 }
 
 function usersPage(){
