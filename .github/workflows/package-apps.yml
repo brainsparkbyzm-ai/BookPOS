@@ -116,23 +116,39 @@ jobs:
         run: npx cap add android
       - name: Sync web assets into Android project
         run: npx cap sync android
-      - name: Configure Google-hosted Maven Central fallback
+      - name: Configure Maven Central mirrors for every Android repository scope
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          mirror = "    maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
-          for path in [
+          import re
+          
+          mirror = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
+          paths = [
               Path("android/settings.gradle"),
               Path("android/build.gradle"),
               Path("android/app/build.gradle"),
-          ]:
+          ]
+          changed = []
+          for path in paths:
               if not path.exists():
                   continue
               text = path.read_text(encoding="utf-8")
-              if mirror not in text and "mavenCentral()" in text:
-                  text = text.replace("mavenCentral()", mirror + "\n    mavenCentral()")
+              if mirror in text:
+                  continue
+              # Add the mirror to every repositories block, including pluginManagement,
+              # buildscript, dependencyResolutionManagement and project dependencies.
+              text, count = re.subn(
+                  r"(?m)^(\\s*)repositories\\s*\\{",
+                  lambda match: match.group(0) + "\\n" + match.group(1) + "    " + mirror,
+                  text,
+              )
+              if count:
                   path.write_text(text, encoding="utf-8")
+                  changed.append(f"{path}: {count} repository block(s)")
+          if not changed:
+              raise SystemExit("No Gradle repositories blocks found; refusing to build without configured Maven mirrors.")
+          print("\\n".join(changed))
           PY
       - name: Add camera permission for barcode scanning
         shell: bash
