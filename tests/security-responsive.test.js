@@ -97,6 +97,11 @@ test('release package workflows use one permanent signing secret set and blockin
   }
   assert.match(direct, /@capacitor\/android@9\.2\.0/);
   assert.match(play, /@capacitor\/android@9\.2\.0/);
+  assert.ok(play.includes('default: "1.2.61"'));
+  assert.ok(play.includes('default: 1002061'));
+  assert.ok(play.includes('bookpos-maven-mirror.init.gradle'));
+  assert.ok(play.includes('--init-script "$RUNNER_TEMP/bookpos-maven-mirror.init.gradle" bundleRelease'));
+
   assert.match(direct, /electron@45\.7\.0/);
   assert.match(direct, /electron-builder@26\.18\.0/);
   const releaseStart = direct.indexOf('      - name: Publish GitHub Release');
