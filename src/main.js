@@ -298,7 +298,7 @@ function salesTrendChart(){
  const coords=points.map((point,index)=>({x:18+index*87,y:166-(point.total/max)*132}));
  const polyline=coords.map(point=>`${point.x},${point.y}`).join(' ');
  const area=`M${coords[0].x},166 L${coords.map(point=>`${point.x},${point.y}`).join(' L')} L${coords[coords.length-1].x},166 Z`;
- return `<div class="sales-chart"><div class="chart-legend"><span><i></i> Sales over the last 7 days</span><b>${fmt(sum(points,p=>p.total))}</b></div><svg viewBox="0 0 540 190" role="img" aria-label="Sales trend over the last seven days"><defs><linearGradient id="salesAreaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#2F6F62" stop-opacity=".22"/><stop offset="100%" stop-color="#2F6F62" stop-opacity=".01"/></linearGradient></defs><path d="${area}" fill="url(#salesAreaFill)"/><polyline points="${polyline}" fill="none" stroke="#2F6F62" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>${coords.map(point=>`<circle cx="${point.x}" cy="${point.y}" r="4.5" fill="#F7F7F2" stroke="#2F6F62" stroke-width="3"/>`).join('')}</svg><div class="chart-labels">${points.map(point=>`<span>${point.label}</span>`).join('')}</div></div>`;
+ return `<div class="sales-chart"><div class="chart-legend"><span><i></i> Sales over the last 7 days</span><b>${fmt(sum(points,p=>p.total))}</b></div><svg viewBox="0 0 540 190" role="img" aria-label="Sales trend over the last seven days"><defs><linearGradient id="salesAreaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#94613E" stop-opacity=".22"/><stop offset="100%" stop-color="#94613E" stop-opacity=".01"/></linearGradient></defs><path d="${area}" fill="url(#salesAreaFill)"/><polyline points="${polyline}" fill="none" stroke="#94613E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>${coords.map(point=>`<circle cx="${point.x}" cy="${point.y}" r="4.5" fill="#F7F0E7" stroke="#94613E" stroke-width="3"/>`).join('')}</svg><div class="chart-labels">${points.map(point=>`<span>${point.label}</span>`).join('')}</div></div>`;
 }
 function dashboard(){
  const recent=[...state.sales]
@@ -306,6 +306,12 @@ function dashboard(){
   .slice(0,5);
  const shopName=settings().shopName||'My Book Store';
  const slogan=settings().receiptSlogan||'Books open doors to new worlds.';
+ const todayKey=today();
+ const todaySales=state.sales.filter(s=>s.date===todayKey);
+ const todayRevenue=sum(todaySales,s=>num(s.total));
+ const stockUnits=sum(state.books,b=>num(b.stock));
+ const lowStock=state.books.filter(book=>num(book.stock)<=5).sort((a,b)=>num(a.stock)-num(b.stock)).slice(0,5);
+ const financials=metrics();
 
  layout(`<div class="dashboard-clean-page">
 
@@ -316,6 +322,13 @@ function dashboard(){
   <p class="dashboard-clean-description">Your store, your business, all in one simple workspace.</p>
  </section>
 
+
+ <section class="metrics dashboard-metrics">
+  ${card('Sales today',fmt(todayRevenue),todaySales.length+' completed bills','↗','green')}
+  ${card('Transactions today',String(todaySales.length),'Completed invoices','▤','sage')}
+  ${card('Units in stock',stockUnits.toLocaleString(),'Across all products','▥','brass')}
+  ${card('Customers',String(state.customers.length),'Saved customer accounts','♙','warning')}
+ </section>
  <section class="dashboard-clean-actions">
   <button type="button" class="dashboard-start-sale" data-go="pos">
    <span class="dashboard-action-icon">▣</span>
@@ -335,7 +348,26 @@ function dashboard(){
   </button>
  </section>
 
- <section class="panel dashboard-return-panel">
+ 
+ <section class="dashboard-overview-grid">
+  <section class="panel dashboard-sales-overview">
+   <div class="panel-head"><div><span class="section-eyebrow">SALES PERFORMANCE</span><h3>Sales overview</h3><p>Recorded sales over the last seven days</p></div><span class="dashboard-panel-tag">LAST 7 DAYS</span></div>
+   ${salesTrendChart()}
+  </section>
+  <section class="panel dashboard-insights-panel">
+   <div class="panel-head"><div><span class="section-eyebrow">INVENTORY HEALTH</span><h3>Low stock alerts</h3><p>Products that need attention</p></div><span class="count">${lowStock.length} alerts</span></div>
+   <div class="dashboard-stock-list">
+    ${lowStock.length?lowStock.map(book=>`<div class="dashboard-stock-row"><span class="dashboard-stock-icon">▤</span><span class="dashboard-stock-copy"><b>${esc(book.name)}</b><small>${esc(book.category||'Book / product')}</small></span><strong class="dashboard-stock-level ${num(book.stock)<=0?'is-out':'is-low'}">${num(book.stock)<=0?'Out of stock':num(book.stock)+' left'}</strong></div>`).join(''):'<div class="empty">All products are above the low-stock threshold.</div>'}
+   </div>
+   <div class="dashboard-financial-summary">
+    <div class="dashboard-financial-heading"><span class="section-eyebrow">THIS MONTH</span><b>Financial summary</b></div>
+    <div class="statement-row"><span>Net sales (excluding included tax)</span><b>${fmt(financials.revenue)}</b></div>
+    <div class="statement-row"><span>Operating expenses</span><b>${fmt(financials.expenses)}</b></div>
+    <div class="statement-total"><div class="statement-row"><span>Net profit estimate</span><b>${fmt(financials.net)}</b></div></div>
+   </div>
+  </section>
+ </section>
+<section class="panel dashboard-return-panel">
  <div class="panel-head"><div>
   <span class="section-eyebrow">CUSTOMER SERVICE</span>
   <h3>Returns & Refunds</h3>
