@@ -261,7 +261,7 @@ async function go(nextView){
  currentUser={id:latestUser.id,name:latestUser.name,role:latestUser.role,active:true};
  if(!canAccessView(currentUser,nextView)){alert('Your account does not have permission to open this section.');return;}
  view=nextView;
- sidebarOpen=false;
+ sidebarOpen=window.innerWidth>760;
  render();
 }
 function card(label,value,sub='This month',icon='◈',tone='sage'){
