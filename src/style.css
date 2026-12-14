@@ -1702,7 +1702,7 @@ body{font-feature-settings:"ss01" on,"cv11" on}
   to{opacity:1;transform:translate3d(0,0,0) scale(1)}
 }
 @keyframes bp-fade-in{from{opacity:0}to{opacity:1}}
-@keyframes bp-chart-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes bp-chart-draw{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
 @keyframes bp-pulse-soft{0%,100%{opacity:1}50%{opacity:.66}}
 
 .app-header{row-gap:12px}
@@ -1777,7 +1777,7 @@ body{font-feature-settings:"ss01" on,"cv11" on}
 .shade .modal{transform-origin:center;animation:bp-modal-in 280ms var(--bp-ease-out) both}
 .auth-card{animation:bp-soft-pop 420ms var(--bp-ease-out) both}
 .auth-shell{overflow:auto}
-.sales-chart svg polyline{stroke-dasharray:1;stroke-dashoffset:0;animation:bp-chart-draw 1.1s var(--bp-ease-out) both}
+.sales-chart svg polyline{stroke-dasharray:1200;stroke-dashoffset:1200;animation:bp-chart-draw 1.1s var(--bp-ease-out) both}
 .sales-chart svg path{animation:bp-fade-in 650ms ease both}
 .inventory-stat-card,.scan-result-card{animation:bp-soft-pop 360ms var(--bp-ease-out) both}
 .scan-result-status{transition:background-color var(--bp-duration) ease,color var(--bp-duration) ease}
@@ -1813,9 +1813,10 @@ button:disabled{transform:none!important;box-shadow:none!important}
   .panel-head{gap:9px}
   .panel-head>.actions{width:100%;justify-content:flex-start}
   .panel-head>.actions>*{flex:0 1 auto}
-  .metrics,.dashboard-grid,.columns,.settings-grid,.advanced-settings-grid,.pos-grid{
+  .dashboard-grid,.columns,.settings-grid,.advanced-settings-grid,.pos-grid{
     grid-template-columns:minmax(0,1fr);
   }
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .metric{min-height:96px}
   .quick{grid-template-columns:repeat(2,minmax(0,1fr))}
   .form{gap:11px}
