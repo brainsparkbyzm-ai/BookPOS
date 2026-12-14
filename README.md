@@ -1,10 +1,12 @@
-# BookPOS v1.2.44 — Bookstore & Stationery POS
+# BookPOS — Bookstore & Stationery POS (Windows release v1.2.55)
 
 Offline-first POS with double-entry journals, local login/roles, advanced reports, optional self-hosted multi-device sync and compatible USB ESC/POS printing. Core records remain in IndexedDB on each browser until a sync server is configured.
 
 **Install/use BookPOS:** [Open the published BookPOS web app](https://brainsparkbyzm-ai.github.io/BookPOS/). This is the GitHub Pages installable web build; store data remains local to the browser/app unless you configure cloud sync.
 
 **Official downloads:** [Windows Setup, Portable EXE and Android preview](https://brainsparkbyzm-ai.github.io/BookPOS/download.html). The Android preview is debug-signed until the owner's permanent keystore is configured.
+
+**WhatsApp invoices and due reminders:** [Read the secure setup guide](WHATSAPP-SETUP.md). This requires a self-hosted HTTPS sync server and Meta WhatsApp Business credentials; customer consent is required and delivery webhooks are not configured.
 
 ## Requirements
 - Windows 10/11, macOS or Linux
