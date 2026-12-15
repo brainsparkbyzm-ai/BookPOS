@@ -258,4 +258,73 @@ test('first-run setup and every workspace remain aligned from small phones to wi
       }
     }
   }
+
+  // Verify that a locked-out owner can recover access without losing store data.
+  await page.locator('#logout').click();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.locator('#recoverLocalAccess')).toBeVisible();
+
+  page.on('dialog', async dialog => {
+    if (dialog.type === 'confirm') {
+      await dialog.accept();
+    } else if (dialog.type === 'prompt') {
+      await dialog.accept('RECOVER BOOKPOS');
+    } else {
+      await dialog.accept();
+    }
+  });
+  await page.locator('#recoverLocalAccess').click();
+  await expect(page.getByRole('heading', { name: 'Create your owner account' })).toBeVisible();
+
+  const preservedCounts = await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('bookpos_database', 4);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const counts = {};
+    for (const store of ['books', 'sales', 'customers', 'suppliers', 'expenses', 'purchases', 'returns']) {
+      counts[store] = await new Promise((resolve, reject) => {
+        const request = db.transaction(store, 'readonly').objectStore(store).count();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+    counts.users = await new Promise((resolve, reject) => {
+      const request = db.transaction('users', 'readonly').objectStore('users').count();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return counts;
+  });
+  expect(preservedCounts).toMatchObject({
+    books: 8, sales: 5, customers: 1, suppliers: 1,
+    expenses: 1, purchases: 1, returns: 1, users: 0
+  });
+
+  await page.locator('input[name="name"]').fill('Recovered Test Owner');
+  await page.locator('input[name="username"]').fill('recovered-owner');
+  await page.locator('input[name="password"]').fill('BookPOS-recovered-test-2026!');
+  await page.locator('input[name="confirm"]').fill('BookPOS-recovered-test-2026!');
+  await page.locator('#authSubmit').click();
+  await expect(page.locator('.workspace-main.workspace-overview')).toBeVisible();
+
+  const recoveredAdmin = await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('bookpos_database', 4);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const user = await new Promise((resolve, reject) => {
+      const request = db.transaction('users', 'readonly').objectStore('users').getAll();
+      request.onsuccess = () => resolve(request.result[0]);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return user && { username: user.username, role: user.role, active: user.active };
+  });
+  expect(recoveredAdmin).toMatchObject({
+    username: 'recovered-owner', role: 'admin', active: true
+  });
 });
