@@ -285,10 +285,17 @@ test('first-run setup and every workspace remain aligned from small phones to wi
   for (const viewport of viewports.filter(item => [360, 768, 1440].includes(item.width))) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     const sidebar = page.locator('#mainSidebar');
-    if (!(await sidebar.evaluate(element => element.classList.contains('sidebar-off')))) {
-      await page.locator('#sidebarHamburger').click();
-      await expect(sidebar).toHaveClass(/sidebar-off/);
-    }
+    const closeSidebar = async () => {
+      if (await sidebar.evaluate(element => !element.classList.contains('sidebar-off'))) {
+        if (viewport.width <= 760) {
+          await page.locator('#sidebarBackdrop').click({ position: { x: viewport.width - 8, y: 80 } });
+        } else {
+          await page.locator('#sidebarHamburger').click();
+        }
+        await expect(sidebar).toHaveClass(/sidebar-off/);
+      }
+    };
+    await closeSidebar();
     await page.locator('#themeToggle').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     for (const view of workspaces) {
@@ -297,10 +304,7 @@ test('first-run setup and every workspace remain aligned from small phones to wi
       expect(overflow.documentWidth, 'dark theme viewport overflow').toBeLessThanOrEqual(overflow.width + 1);
       expect(overflow.offenders, 'dark theme element overflow').toEqual([]);
     }
-    if (!(await sidebar.evaluate(element => element.classList.contains('sidebar-off')))) {
-      await page.locator('#sidebarHamburger').click();
-      await expect(sidebar).toHaveClass(/sidebar-off/);
-    }
+    await closeSidebar();
     await page.locator('#themeToggle').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   }
