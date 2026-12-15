@@ -34,7 +34,7 @@ test('mobile people records use responsive account cards and compact POS control
   assert.match(css, /\.people-table\s*\{\s*display:\s*none/);
   assert.match(css, /\.pos-product-searchbar/);
   assert.match(css, /\.auth-shell\s*\{/);
-  assert.match(css, /td\s*\{[^}]*color:\s*var\(--text\)/);
+  assert.match(css, /table\\s*\\{[^}]*color:\\s*var\\(--text\\)/);
 });
 test('edit product scanner excludes its own existing barcode from duplicate detection', () => {
   assert.match(main, /data-product-id="\$\{esc\(b\?\.id\|\|''\)\}"/);
