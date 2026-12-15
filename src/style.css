@@ -2156,6 +2156,9 @@ table td:has(.negative) { color: #B91C1C; }
 
 .camera-box-enhanced {
   display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(220px,.85fr);
+  align-items:stretch;
+  gap:14px;
 }
 
 .camera-box,
@@ -2177,6 +2180,10 @@ table td:has(.negative) { color: #B91C1C; }
   height: 100%;
   max-height: 360px;
   object-fit: cover;
+}
+
+.camera-preview {
+  aspect-ratio: 16/9;
 }
 
 .scan-guide {
@@ -3003,6 +3010,10 @@ table td:has(.negative) { color: #B91C1C; }
 }
 
 @media (max-width: 900px) {
+  .camera-box-enhanced {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .dashboard-clean-welcome {
     align-items: flex-start;
     flex-direction: column;
