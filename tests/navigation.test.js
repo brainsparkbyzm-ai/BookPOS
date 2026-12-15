@@ -24,6 +24,11 @@ test('navigation accepts every rendered section and rejects unknown destinations
   assert.match(main, /if\(!allowedViews\.has\(nextView\)\)return/);
 });
 
+test('Returns & Refunds is visible in role-aware sidebar navigation', () => {
+  assert.match(main, /navItem\('returns','↩','Returns & Refunds'\)/);
+  assert.match(main, /'returns','Returns & Refunds'/);
+});
+
 test('route changes stop scanners, refresh records and re-check access before rendering', () => {
   const start = main.indexOf('async function go(nextView){');
   const end = main.indexOf('function card(', start);
