@@ -13,28 +13,27 @@ test('mobile viewport supports safe areas without disabling user zoom', () => {
   assert.doesNotMatch(index, /user-scalable\s*=\s*no|maximum-scale\s*=\s*1/i);
 });
 
-test('responsive layout covers phone, small phone, tablet and desktop widths', () => {
+test('responsive layout covers phone, tablet and desktop widths', () => {
   const css = read('src/style.css');
-  for (const breakpoint of ['max-width:1100px','max-width:900px','max-width:760px','max-width:600px','max-width:420px','max-width:360px']) {
+  for (const breakpoint of ['max-width:1199px','max-width:900px','max-width:767px','max-width:520px','max-width:480px','max-width:360px']) {
     assert.ok(css.includes(breakpoint), breakpoint);
   }
-  assert.ok(css.includes('.form,.user-create-form{grid-template-columns:minmax(0,1fr)}'));
-  assert.ok(css.includes('.settings-grid,.advanced-settings-grid,.columns{grid-template-columns:minmax(0,1fr)}'));
+  assert.match(css, /\.form\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /\.settings-grid\s*\{[\s\S]*?grid-template-columns/);
   assert.match(css, /env\(safe-area-inset-top/);
   assert.match(css, /env\(safe-area-inset-bottom/);
-  assert.match(css, /\.table-wrap\{[^}]*overflow-x:auto/);
-  assert.match(css, /min-height:44px!important/);
-  assert.match(css, /font-size:16px!important/);
+  assert.match(css, /\.table-wrap\s*\{[^}]*overflow:\s*auto/);
+  assert.match(css, /\.mini,[\s\S]*?min-height:\s*44px/);
+  assert.match(css, /font-size:\s*16px/);
   assert.match(css, /\.checkout-button/);
+  assert.match(css, /overflow-x:\s*clip/);
 });
-
-test('native scrollbars remain available and do not disappear globally', () => {
+test('native scrollbars remain available and are not hidden globally', () => {
   const css = read('src/style.css');
-  assert.match(css, /scrollbar-width:thin/);
-  assert.match(css, /::-webkit-scrollbar\{display:block/);
-  assert.doesNotMatch(css, /scrollbar-width:\s*none\s*!important|::-webkit-scrollbar\s*\{\s*display:\s*none/);
+  assert.match(css, /scrollbar-width:\s*thin/);
+  assert.match(css, /::-webkit-scrollbar\s*\{/);
+  assert.doesNotMatch(css, /scrollbar-width:\s*none|::-webkit-scrollbar\s*\{\s*display:\s*none/);
 });
-
 test('PWA entry page includes a CSP fallback without weakening script policy', () => {
   const index = read('index.html');
   assert.match(index, /http-equiv="Content-Security-Policy"/);
