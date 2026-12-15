@@ -1234,6 +1234,8 @@ input[type="file"] {
 
 .notice span {
   min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .positive { color: #15803D; }
