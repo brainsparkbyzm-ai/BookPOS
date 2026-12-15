@@ -259,6 +259,25 @@ test('first-run setup and every workspace remain aligned from small phones to wi
     }
   }
 
+  // Verify all workspaces in dark mode at phone, tablet and desktop widths.
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'light';
+    localStorage.setItem('bookpos.theme', 'light');
+  });
+  for (const viewport of viewports.filter(item => [360, 768, 1440].includes(item.width))) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.locator('#themeToggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    for (const view of workspaces) {
+      await openWorkspace(page, view);
+      const overflow = await measureHorizontalOverflow(page);
+      expect(overflow.documentWidth, 'dark theme viewport overflow').toBeLessThanOrEqual(overflow.width + 1);
+      expect(overflow.offenders, 'dark theme element overflow').toEqual([]);
+    }
+    await page.locator('#themeToggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  }
+
   // Verify that a locked-out owner can recover access without losing store data.
   await page.locator('#logout').click();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
