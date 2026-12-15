@@ -77,5 +77,5 @@ test('camera preview and controls use a responsive aligned grid', () => {
   assert.match(css, /\.camera-box-enhanced\s*\{[\s\S]*?display:grid/);
   assert.match(css, /grid-template-columns:minmax\(0,1\.55fr\) minmax\(220px,\.85fr\)/);
   assert.match(css, /aspect-ratio:16\/9/);
-  assert.match(css, /@media\(max-width:900px\)/);
+  assert.match(css, /@media\\s*\\(max-width:\\s*900px\\)/);
 });
