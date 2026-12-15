@@ -2312,24 +2312,32 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 
-/* Tablet POS toolbar: keep scanner controls inside the available workspace width. */
+/* Tablet POS toolbar: override the legacy fixed-width columns at tablet breakpoints. */
 @media(max-width:900px){
   .pos-product-searchbar{
-    grid-template-columns:minmax(0,1fr) auto;
-    gap:10px;
+    grid-template-columns:minmax(0,1fr) auto!important;
+    gap:10px!important;
+    padding:13px!important;
+    min-width:0!important;
+    width:100%!important;
   }
-  .pos-find-heading{grid-column:1/-1;min-width:0}
-  .pos-product-searchbar .search-wrap{width:100%;min-width:0}
-  .pos-product-searchbar .billing-scan-button{min-width:0;max-width:100%;white-space:normal}
+  .pos-find-heading{grid-column:1/-1!important;min-width:0!important;width:auto!important}
+  .pos-product-searchbar .search-wrap{grid-column:1!important;grid-row:2!important;width:100%!important;min-width:0!important}
+  .pos-product-searchbar .billing-scan-button{grid-column:2!important;grid-row:2!important;min-width:0!important;max-width:100%!important;white-space:normal!important;padding-inline:10px!important}
 }
 @media(max-width:760px){
-  .pos-product-searchbar{grid-template-columns:minmax(0,1fr)}
+  .pos-product-searchbar{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:10px!important;
+    padding:13px!important;
+  }
   .pos-find-heading,
   .pos-product-searchbar .search-wrap,
   .pos-product-searchbar .billing-scan-button{
-    grid-column:1;
-    width:100%;
-    min-width:0;
+    grid-column:1!important;
+    grid-row:auto!important;
+    width:100%!important;
+    min-width:0!important;
   }
 }
 
