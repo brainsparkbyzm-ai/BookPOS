@@ -3165,6 +3165,107 @@ table td:has(.negative) { color: #B91C1C; }
   background: var(--surface-2);
 }
 
+.auth-card:has(.auth-account-tools) {
+  width: min(560px, 100%);
+}
+
+.auth-account-tools {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.auth-account-tools > #showAddAccount {
+  width: 100%;
+  min-height: 46px;
+  border-color: color-mix(in srgb, var(--primary) 34%, var(--border));
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+  font-weight: 700;
+}
+
+.auth-account-tools > #showAddAccount:hover {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary-soft) 76%, var(--surface));
+}
+
+.auth-card .auth-registration-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 2px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.auth-card .auth-registration-form[hidden] {
+  display: none !important;
+}
+
+.auth-card .auth-registration-form .wide {
+  grid-column: 1 / -1;
+}
+
+.auth-registration-heading,
+.auth-admin-approval {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.auth-registration-heading {
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+.auth-registration-heading b,
+.auth-admin-approval b {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.auth-registration-heading small,
+.auth-admin-approval small {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.auth-admin-approval {
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border));
+  border-radius: 10px;
+  background: var(--primary-soft);
+}
+
+.auth-account-status {
+  margin: 0;
+  padding: 12px 13px;
+  border: 1px solid #BBF7D0;
+  border-radius: 11px;
+  background: #F0FDF4;
+  color: #166534;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.auth-account-status[hidden] {
+  display: none !important;
+}
+
+[data-theme="dark"] .auth-account-status {
+  border-color: #14532D;
+  background: #123B2A;
+  color: #BBF7D0;
+}
+
+
+
 .store-profile-setup-modal {
   width: min(650px, 100%);
 }
@@ -3710,6 +3811,15 @@ table td:has(.negative) { color: #B91C1C; }
 }
 
 @media (max-width: 480px) {
+  .auth-card .auth-registration-form {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  .auth-card .auth-registration-form .wide {
+    grid-column: 1;
+  }
+
   #app > .workspace-main,
   #app > .sidebar.sidebar-off ~ .workspace-main {
     padding-right: 12px;
