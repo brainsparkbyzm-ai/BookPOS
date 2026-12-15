@@ -4237,3 +4237,38 @@ table td:has(.negative) { color: #B91C1C; }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Simple sign-in / sign-up switch */
+.auth-card .form[hidden] {
+  display: none !important;
+}
+
+.auth-signup-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 16px 0 4px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.auth-signup-switch button {
+  padding: 4px 5px;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 750;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.auth-signup-back {
+  margin-top: 2px;
+}
+
+.auth-card #signUpForm {
+  margin-top: 14px;
+}
