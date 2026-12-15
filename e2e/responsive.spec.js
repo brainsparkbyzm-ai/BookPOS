@@ -315,7 +315,35 @@ test('first-run setup and every workspace remain aligned from small phones to wi
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   }
 
-  // Verify that a locked-out owner can recover access without losing store data.
+  // Existing Administrator approval is required to create a staff login.
+  const ownerTestPassword = ['BookPOS','responsive','test','2026!'].join('-');
+  const cashierTestPassword = ['BookPOS','cashier','test','2026!'].join('-');
+  await page.locator('#logout').click();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await page.locator('#showAddAccount').click();
+  await expect(page.locator('#newLoginAccount')).toBeVisible();
+  await page.locator('#newLoginAccount [name="newName"]').fill('Responsive Test Cashier');
+  await page.locator('#newLoginAccount [name="newUsername"]').fill('responsive-cashier');
+  await page.locator('#newLoginAccount [name="newRole"]').selectOption('cashier');
+  await page.locator('#newLoginAccount [name="newPassword"]').fill(cashierTestPassword);
+  await page.locator('#newLoginAccount [name="newConfirmPassword"]').fill(cashierTestPassword);
+  await page.locator('#newLoginAccount [name="adminUsername"]').fill('responsive-owner');
+  await page.locator('#newLoginAccount [name="adminPassword"]').fill(ownerTestPassword);
+  await page.locator('#createLoginAccount').click();
+  await expect(page.locator('#loginAccountStatus')).toContainText('created as Cashier');
+  await expect(page.locator('#newLoginAccount')).toBeHidden();
+  await page.locator('#authForm input[name="password"]').fill(cashierTestPassword);
+  await page.locator('#authSubmit').click();
+  await expect(page.locator('.workspace-main.workspace-overview')).toBeVisible();
+  await expect(page.locator('#mainSidebar [data-view="users"]')).toHaveCount(0);
+  await expect(page.locator('#mainSidebar [data-view="settings"]')).toHaveCount(0);
+  // Return to the Owner account before testing owner recovery.
+  await page.locator('#logout').click();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await page.locator('#loginUsername').fill('responsive-owner');
+  await page.locator('#authForm input[name="password"]').fill(ownerTestPassword);
+  await page.locator('#authSubmit').click();
+  await expect(page.locator('.workspace-main.workspace-overview')).toBeVisible();
   await page.locator('#logout').click();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await expect(page.locator('#recoverLocalAccess')).toBeVisible();
