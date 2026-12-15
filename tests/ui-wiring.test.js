@@ -108,14 +108,14 @@ test('manual ledger labels separate invoices/bills from opening balance entry', 
 
 test('sign-in screen offers simple self-service sign-up with cashier-only access', () => {
   for (const selector of [
-    "id='showSignUp'",
-    "id='signUpForm'",
-    "name='signupName'",
-    "name='signupUsername'",
-    "name='signupPassword'",
-    "name='signupConfirmPassword'",
-    "id='createSignUpAccount'",
-    "id='showSignIn'"
+    'id="showSignUp"',
+    'id="signUpForm"',
+    'name="signupName"',
+    'name="signupUsername"',
+    'name="signupPassword"',
+    'name="signupConfirmPassword"',
+    'id="createSignUpAccount"',
+    'id="showSignIn"'
   ]) assert.ok(main.includes(selector), selector);
   assert.ok(main.includes("role:'cashier'"));
   assert.ok(main.includes("await hashPassword(data.signupPassword)"));
