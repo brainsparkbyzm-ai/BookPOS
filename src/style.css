@@ -3082,6 +3082,29 @@ table td:has(.negative) { color: #B91C1C; }
     font-size: 20px;
   }
 
+  .form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .form select,
+  .form textarea,
+  .checkout input:not([type="checkbox"]):not([type="radio"]),
+  .checkout select,
+  .search,
+  .global-search input {
+    font-size: 16px;
+  }
+
+  .mini,
+  .qty button,
+  .remove,
+  .link {
+    min-height: 44px;
+  }
+
+  .qty button,
+  .remove {
+    width: 44px;
+    min-width: 44px;
+  }
+
   .header-eyebrow,
   .header-context > p {
     display: none;
