@@ -213,7 +213,25 @@ async function measureHorizontalOverflow(page) {
         right: Math.round(element.getBoundingClientRect().right),
         width: Math.round(element.getBoundingClientRect().width)
       }));
-    return { width, documentWidth, offenders };
+    const inspectBox = (element, label) => {
+      if (!element) return null;
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return { label, className: typeof element.className === 'string' ? element.className : '',
+        left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width),
+        clientWidth: element.clientWidth, scrollWidth: element.scrollWidth, overflowX: style.overflowX, display: style.display };
+    };
+    const keyBoxes = [['html', document.documentElement], ['body', document.body], ['app', document.querySelector('#app')],
+      ['workspace', document.querySelector('.workspace-main')], ['header', document.querySelector('.app-header')],
+      ['header-actions', document.querySelector('.header-actions')], ['page-content', document.querySelector('.page-content')]]
+      .map(([label, element]) => inspectBox(element, label));
+    const overflowContainers = [...document.querySelectorAll('#app *')]
+      .filter(element => element.scrollWidth > element.clientWidth + 1)
+      .filter(element => !element.closest('.sidebar.sidebar-off'))
+      .map(element => inspectBox(element, element.tagName.toLowerCase() + (element.id ? '#' + element.id : '') +
+        (typeof element.className === 'string' && element.className ? '.' + element.className.trim().split(/\s+/).slice(0, 2).join('.') : '')))
+      .slice(0, 20);
+    return { width, documentWidth, offenders, keyBoxes, overflowContainers };
   });
 }
 
@@ -235,7 +253,7 @@ test('first-run setup and every workspace remain aligned from small phones to wi
       const overflow = await measureHorizontalOverflow(page);
       expect(
         overflow.documentWidth,
-        `${viewport.label} / ${view}: document width ${overflow.documentWidth} exceeds viewport ${overflow.width}; offenders=${JSON.stringify(overflow.offenders)}`
+        `${viewport.label} / ${view}: document width ${overflow.documentWidth} exceeds viewport ${overflow.width}; offenders=${JSON.stringify(overflow.offenders)}; keyBoxes=${JSON.stringify(overflow.keyBoxes)}; overflowContainers=${JSON.stringify(overflow.overflowContainers)}`
       ).toBeLessThanOrEqual(overflow.width + 1);
 
       expect(
