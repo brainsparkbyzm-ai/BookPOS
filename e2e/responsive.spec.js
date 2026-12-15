@@ -305,6 +305,7 @@ test('first-run setup and every workspace remain aligned from small phones to wi
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     for (const view of workspaces) {
       await openWorkspace(page, view, true);
+      await page.waitForTimeout(280);
       const overflow = await measureHorizontalOverflow(page);
       expect(overflow.documentWidth, 'dark theme viewport overflow').toBeLessThanOrEqual(overflow.width + 1);
       expect(overflow.offenders, 'dark theme element overflow').toEqual([]);
