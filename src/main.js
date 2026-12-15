@@ -194,7 +194,7 @@ function layout(body){
   <aside class="sidebar ${sidebarOpen?'':'sidebar-off'}" id="mainSidebar" aria-hidden="${!sidebarOpen}">
    <div class="brand">${settings().storeLogoDataUrl?`<img class="brand-mark brand-logo" src="${esc(settings().storeLogoDataUrl)}" alt="">`:`<b class="brand-mark">▤</b>`}<span class="brand-copy">Book<span>POS</span><small>SMART BOOKSTORE SYSTEM</small></span></div>
    <div class="nav-caption">WORKSPACE</div>
-   ${navItem('dashboard','⌂','Overview')}${navItem('pos','▣','New Sale')}${navItem('sales','▤','Sales History')}${navItem('books','▥','Books & Inventory')}${navItem('customers','♙','Customers')}${navItem('suppliers','♧','Suppliers & Purchases')}${navItem('ledger','⇄','Accounts Ledger')}${navItem('accounting','∑','Accounting')}${navItem('expenses','↗','Expenses')}${navItem('reports','▤','Reports')}
+   ${navItem('dashboard','⌂','Overview')}${navItem('pos','▣','New Sale')}${navItem('sales','▤','Sales History')}${navItem('returns','↩','Returns & Refunds')}${navItem('books','▥','Books & Inventory')}${navItem('customers','♙','Customers')}${navItem('suppliers','♧','Suppliers & Purchases')}${navItem('ledger','⇄','Accounts Ledger')}${navItem('accounting','∑','Accounting')}${navItem('expenses','↗','Expenses')}${navItem('reports','▤','Reports')}
    <div class="nav-caption lower">PREFERENCES</div>${currentUser?.role==='admin'?navItem('users','♙','User Access'):''}${currentUser?.role==='admin'?navItem('settings','⚙','Settings'):''}
    <div class="side-foot"><i></i><div><b>Local database</b><small>Saved on this device</small></div></div>
   </aside>
