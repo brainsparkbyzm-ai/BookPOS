@@ -49,5 +49,5 @@ test('permission popup has a responsive high-contrast style', () => {
   assert.match(css, /\.camera-permission-overlay/);
   assert.match(css, /\.camera-permission-dialog/);
   assert.match(css, /\.camera-permission-actions/);
-  assert.match(css, /@media\(max-width:520px\)/);
+  assert.match(css, /@media\s*\(max-width:\s*520px\)/);
 });
