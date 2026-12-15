@@ -177,13 +177,18 @@ async function seedLongTestRecords(page) {
   });
 }
 
-async function openWorkspace(page, view) {
+async function openWorkspace(page, view, programmatic = false) {
   const sidebar = page.locator('#mainSidebar');
   if (await sidebar.evaluate(element => element.classList.contains('sidebar-off'))) {
     await page.locator('#sidebarHamburger').click();
     await expect(sidebar).not.toHaveClass(/sidebar-off/);
   }
-  await page.locator(`#mainSidebar [data-view="${view}"]`).click({ force: true });
+  const link = page.locator(`#mainSidebar [data-view="${view}"]`);
+  if (programmatic) {
+    await link.evaluate(element => element.click());
+  } else {
+    await link.click();
+  }
   await expect(page.locator('.workspace-main')).toBeVisible();
   await expect(page.locator('.page-content h2, .page-content h3').first()).toBeVisible();
 }
@@ -299,7 +304,7 @@ test('first-run setup and every workspace remain aligned from small phones to wi
     await page.locator('#themeToggle').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     for (const view of workspaces) {
-      await openWorkspace(page, view);
+      await openWorkspace(page, view, true);
       const overflow = await measureHorizontalOverflow(page);
       expect(overflow.documentWidth, 'dark theme viewport overflow').toBeLessThanOrEqual(overflow.width + 1);
       expect(overflow.offenders, 'dark theme element overflow').toEqual([]);
