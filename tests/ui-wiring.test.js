@@ -105,3 +105,26 @@ test('manual ledger labels separate invoices/bills from opening balance entry', 
   assert.ok(main.includes('Supplier bill / invoice'));
   assert.ok(main.includes('Opening receivables/payables should be entered through Accounting'));
 });
+
+test('sign-in screen can add a staff account only after active Administrator approval', () => {
+  for (const selector of [
+    "id='showAddAccount'",
+    "id='newLoginAccount'",
+    "name='newName'",
+    "name='newUsername'",
+    "name='newRole'",
+    "name='newPassword'",
+    "name='newConfirmPassword'",
+    "name='adminUsername'",
+    "name='adminPassword'",
+    "id='createLoginAccount'"
+  ]) assert.ok(main.includes(selector), selector);
+  assert.ok(main.includes("['cashier','manager'].includes(role)"));
+  assert.ok(main.includes("user.role==='admin'&&user.active!==false"));
+  assert.ok(main.includes("await verifyPassword(data.adminPassword,admin.passwordRecord)"));
+  assert.ok(main.includes("recordFailedLogin(adminUsername)"));
+  assert.ok(main.includes("action:'Create user from sign-in'"));
+  assert.ok(main.includes("loginUsername.value=username"));
+  assert.ok(css.includes('.auth-registration-form'));
+  assert.ok(css.includes('.auth-registration-form[hidden]'));
+});
