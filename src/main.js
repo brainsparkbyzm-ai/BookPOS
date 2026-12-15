@@ -1947,7 +1947,7 @@ function showAuthenticationScreen(){
     <div class="auth-brand"><span>▤</span><div><b>BookPOS</b><small>SMART BOOKSTORE MANAGEMENT</small></div></div>
     <span class="section-eyebrow">${firstRun?'FIRST-TIME SECURITY SETUP':'SECURE LOCAL SIGN IN'}</span>
     <h1>${firstRun?'Create your owner account':'Welcome back'}</h1>
-    <p>${firstRun?'Create the first Administrator account for this BookPOS device.':'Sign in to your BookPOS account.'}</p>
+    <p>${firstRun?'Create the first Administrator account for this BookPOS device.':'Sign in or sign up to your BookPOS account.'}</p>
     <form id="authForm" class="form">
      ${firstRun?`<label class="wide">Your name<input name="name" required maxlength="80" autocomplete="name"></label>`:''}
      <label class="wide">Username<input id="loginUsername" name="username" required maxlength="40" autocomplete="username"></label>
