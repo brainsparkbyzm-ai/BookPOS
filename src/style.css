@@ -910,8 +910,8 @@ button.secondary {
 .primary,
 button.primary {
   border-color: transparent;
-  background: var(--primary-gradient);
-  color: #062E2B;
+  background: linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.15)), var(--primary-gradient);
+  color: #FFFFFF;
   box-shadow: var(--shadow-sm);
 }
 
@@ -3678,6 +3678,12 @@ table td:has(.negative) { color: #B91C1C; }
 }
 
 @media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .primary,
+  :root:not([data-theme]) button.primary {
+    background: linear-gradient(rgba(0,0,0,.32), rgba(0,0,0,.32)), var(--primary-gradient);
+    color: #FFFFFF;
+  }
+
   :root:not([data-theme]) {
     --bg: #0B1220;
     --surface: #111A2E;
@@ -3709,7 +3715,10 @@ table td:has(.negative) { color: #B91C1C; }
 [data-theme="dark"] .metric-brass,
 [data-theme="dark"] .metric-warning { --metric-soft: #493515; --metric-color: #FCD34D; }
 [data-theme="dark"] .primary,
-[data-theme="dark"] button.primary { color: #042F2E; }
+[data-theme="dark"] button.primary {
+  background: linear-gradient(rgba(0,0,0,.32), rgba(0,0,0,.32)), var(--primary-gradient);
+  color: #FFFFFF;
+}
 [data-theme="dark"] .notice {
   border-color: #1D4C73;
   background: #10263F;
