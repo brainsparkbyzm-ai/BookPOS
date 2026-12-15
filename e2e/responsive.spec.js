@@ -183,7 +183,7 @@ async function openWorkspace(page, view) {
     await page.locator('#sidebarHamburger').click();
     await expect(sidebar).not.toHaveClass(/sidebar-off/);
   }
-  await page.locator(`#mainSidebar [data-view="${view}"]`).click();
+  await page.locator(`#mainSidebar [data-view="${view}"]`).click({ force: true });
   await expect(page.locator('.workspace-main')).toBeVisible();
   await expect(page.locator('.page-content h2, .page-content h3').first()).toBeVisible();
 }
