@@ -2154,6 +2154,10 @@ table td:has(.negative) { color: #B91C1C; }
   background: var(--surface-2);
 }
 
+.camera-box-enhanced {
+  display: grid;
+}
+
 .camera-box,
 .camera-box-enhanced {
   position: relative;
@@ -2202,6 +2206,10 @@ table td:has(.negative) { color: #B91C1C; }
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.scan-status[data-state="ready"] { color: var(--success); }
+.scan-status[data-state="searching"] { color: var(--info); }
+.scan-status[data-state="error"] { color: var(--danger); }
 
 .scan-status,
 .scan-tip,
@@ -2265,7 +2273,7 @@ table td:has(.negative) { color: #B91C1C; }
 }
 
 .people-cards {
-  display: grid;
+  display: none;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 12px;
 }
@@ -3065,6 +3073,19 @@ table td:has(.negative) { color: #B91C1C; }
     padding: 0 15px 30px;
   }
 
+  #app > .workspace-main {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .people-table {
+    display: none;
+  }
+
+  .people-cards {
+    display: grid;
+  }
+
   .app-header {
     grid-template-columns: 42px minmax(0, 1fr);
     gap: 10px;
@@ -3372,6 +3393,22 @@ table td:has(.negative) { color: #B91C1C; }
   .scan-result-card {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .camera-permission-dialog {
+    padding: 18px 15px;
+  }
+
+  .camera-permission-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .camera-permission-actions > button {
+    width: 100%;
+    min-height: 44px;
   }
 }
 
