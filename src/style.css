@@ -2155,7 +2155,7 @@ table td:has(.negative) { color: #B91C1C; }
 }
 
 .camera-box-enhanced {
-  display: grid;
+  display:grid;
 }
 
 .camera-box,
