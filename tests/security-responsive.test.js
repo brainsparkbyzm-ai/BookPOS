@@ -15,8 +15,8 @@ test('mobile viewport supports safe areas without disabling user zoom', () => {
 
 test('responsive layout covers phone, tablet and desktop widths', () => {
   const css = read('src/style.css');
-  for (const breakpoint of ['max-width:1199px','max-width:900px','max-width:767px','max-width:520px','max-width:480px','max-width:360px']) {
-    assert.ok(css.includes(breakpoint), breakpoint);
+  for (const breakpoint of [1199,900,767,520,480,360]) {
+    assert.match(css, new RegExp('max-width:\\s*' + breakpoint + 'px'), String(breakpoint));
   }
   assert.match(css, /\.form\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /\.settings-grid\s*\{[\s\S]*?grid-template-columns/);
