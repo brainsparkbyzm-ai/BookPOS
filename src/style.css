@@ -2310,3 +2310,47 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){
  .dashboard-stock-row,.people-card,.inventory-category-card,.table-wrap tbody tr{transition:none!important}
 }
+
+
+/* Tablet POS toolbar: keep scanner controls inside the available workspace width. */
+@media(max-width:900px){
+  .pos-product-searchbar{
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:10px;
+  }
+  .pos-find-heading{grid-column:1/-1;min-width:0}
+  .pos-product-searchbar .search-wrap{width:100%;min-width:0}
+  .pos-product-searchbar .billing-scan-button{min-width:0;max-width:100%;white-space:normal}
+}
+@media(max-width:760px){
+  .pos-product-searchbar{grid-template-columns:minmax(0,1fr)}
+  .pos-find-heading,
+  .pos-product-searchbar .search-wrap,
+  .pos-product-searchbar .billing-scan-button{
+    grid-column:1;
+    width:100%;
+    min-width:0;
+  }
+}
+
+/* Make owner access recovery impossible to mistake for the optional install action. */
+.auth-card .recovery-access{
+  display:block!important;
+  margin:14px 0 0;
+  padding:12px;
+  border:1px solid var(--bp-border);
+  border-radius:12px;
+  background:#F7F0E8;
+}
+.auth-card .recovery-access #recoverLocalAccess{
+  display:block!important;
+  width:100%;
+  min-height:46px;
+  font-weight:900;
+}
+.auth-card .recovery-access small{
+  display:block;
+  margin-top:7px;
+  line-height:1.5;
+  text-align:center;
+}
