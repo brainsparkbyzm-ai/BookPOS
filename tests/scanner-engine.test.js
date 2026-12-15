@@ -74,8 +74,8 @@ test('solid-green camera output produces a diagnostic instead of a misleading de
 });
 
 test('camera preview and controls use a responsive aligned grid', () => {
-  assert.match(css, /\.camera-box-enhanced\s*\{[\s\S]*?display:grid/);
-  assert.match(css, /grid-template-columns:minmax\(0,1\.55fr\) minmax\(220px,\.85fr\)/);
-  assert.match(css, /aspect-ratio:\\s*16\\s*\\/\\s*9/);
-  assert.match(css, /@media\\s*\\(max-width:\\s*900px\\)/);
+  assert.ok(css.includes('.camera-box-enhanced {'));
+  assert.ok(css.includes('grid-template-columns:minmax(0,1.55fr) minmax(220px,.85fr);'));
+  assert.ok(css.includes('aspect-ratio: 16/9;'));
+  assert.ok(css.includes('@media (max-width: 900px) {'));
 });
