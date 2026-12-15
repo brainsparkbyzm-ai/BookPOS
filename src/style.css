@@ -4272,3 +4272,7 @@ table td:has(.negative) { color: #B91C1C; }
 .auth-card #signUpForm {
   margin-top: 14px;
 }
+
+.auth-signup-switch[hidden] {
+  display: none !important;
+}
