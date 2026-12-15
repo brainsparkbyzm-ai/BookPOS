@@ -29,13 +29,13 @@ test('supplier records show payables, invoices, payments and their own barcode r
 });
 
 test('mobile people records use responsive account cards and compact POS controls', () => {
-  assert.match(css, /\.people-cards\{display:none\}/);
-  assert.match(css, /@media\(max-width:760px\)[\s\S]*\.people-cards\{display:grid/);
+  assert.match(css, /\.people-cards\s*\{[^}]*display:\s*none/);
+  assert.match(css, /@media \(max-width: 767px\)[\s\S]*?\.people-cards\s*\{\s*display:\s*grid/);
+  assert.match(css, /\.people-table\s*\{\s*display:\s*none/);
   assert.match(css, /\.pos-product-searchbar/);
-  assert.match(css, /\.auth-shell\.auth-center/);
-  assert.match(css, /td\{color:#33473D/);
+  assert.match(css, /\.auth-shell\s*\{/);
+  assert.match(css, /td\s*\{[^}]*color:\s*var\(--text\)/);
 });
-
 test('edit product scanner excludes its own existing barcode from duplicate detection', () => {
   assert.match(main, /data-product-id="\$\{esc\(b\?\.id\|\|''\)\}"/);
   assert.match(main, /editingProductId[\s\S]*x\.id!==editingProductId&&x\.barcode===code/);
