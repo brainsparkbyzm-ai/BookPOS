@@ -2362,3 +2362,42 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   line-height:1.5;
   text-align:center;
 }
+
+
+/* Tablet inventory controls: stack action buttons and give search a full row. */
+@media(max-width:900px){
+  .inventory-control-toolbar{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;
+    width:100%!important;
+    min-width:0!important;
+    padding:13px!important;
+    box-sizing:border-box!important;
+  }
+  .inventory-control-toolbar button{
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    white-space:normal!important;
+    justify-content:center!important;
+  }
+  .inventory-control-toolbar .inventory-search-action{
+    grid-column:1/-1!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+  }
+  .inventory-control-toolbar .inventory-search-action input{
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+}
+@media(max-width:600px){
+  .inventory-control-toolbar{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:9px!important;
+  }
+}
