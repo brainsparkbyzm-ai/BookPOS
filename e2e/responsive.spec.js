@@ -14,7 +14,7 @@ const viewports = [
 ];
 
 const workspaces = [
-  'dashboard', 'pos', 'sales', 'books', 'customers',
+  'dashboard', 'pos', 'sales', 'returns', 'books', 'customers',
   'suppliers', 'expenses', 'reports', 'ledger', 'accounting',
   'users', 'settings'
 ];
