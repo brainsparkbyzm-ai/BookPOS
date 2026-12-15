@@ -1941,71 +1941,106 @@ function showStoreProfileSetupIfNeeded(){
 }
 function showAuthenticationScreen(){
  const users=state.users||[],active=users.filter(user=>user.active!==false),firstRun=users.length===0;
- document.querySelector('#app').innerHTML=`<main class="auth-shell auth-center"><section class="auth-card"><div class="auth-brand"><span>▤</span><div><b>BookPOS</b><small>SMART BOOKSTORE MANAGEMENT</small></div></div><span class="section-eyebrow">${firstRun?'FIRST-TIME SECURITY SETUP':'SECURE LOCAL SIGN IN'}</span><h1>${firstRun?'Create your owner account':'Welcome back'}</h1><p>${firstRun?'Create the first Administrator account for this BookPOS device.':'Sign in with your assigned BookPOS username and password.'}</p><form id="authForm" class="form">${firstRun?`<label class="wide">Your name<input name="name" required maxlength="80" autocomplete="name"></label>`:''}<label class="wide">Username<input id="loginUsername" name="username" required maxlength="40" autocomplete="username"></label><label class="wide">Password<input name="password" type="password" required minlength="10" autocomplete="${firstRun?'new-password':'current-password'}"></label>${firstRun?'<label class="wide">Confirm password<input name="confirm" type="password" required minlength="10" autocomplete="new-password"></label>':''}<div class="wide"><button class="primary full" id="authSubmit">${firstRun?'Create Administrator account':'Sign in to BookPOS'}</button></div></form>${!firstRun?`<section class='auth-account-tools'><button type='button' class='secondary full' id='showAddAccount' aria-expanded='false' aria-controls='newLoginAccount'>＋ Add New Account</button><form id='newLoginAccount' class='form auth-registration-form' hidden><div class='wide auth-registration-heading'><b>Create a staff account</b><small>An existing Administrator must approve this account with their own login.</small></div><label class='wide'>Full name<input name='newName' required maxlength='80' autocomplete='name'></label><label>New username<input name='newUsername' required maxlength='40' autocomplete='off'></label><label>Access role<select name='newRole'><option value='cashier'>Cashier</option><option value='manager'>Manager</option></select></label><label class='wide'>New password<input name='newPassword' type='password' required minlength='10' maxlength='256' autocomplete='new-password'></label><label class='wide'>Confirm new password<input name='newConfirmPassword' type='password' required minlength='10' maxlength='256' autocomplete='new-password'></label><div class='wide auth-admin-approval'><b>Administrator approval</b><small>Enter the existing Administrator’s credentials to authorise account creation.</small></div><label class='wide'>Administrator username<input name='adminUsername' required maxlength='40' autocomplete='username'></label><label class='wide'>Administrator password<input name='adminPassword' type='password' required minlength='10' maxlength='256' autocomplete='current-password'></label><div class='wide actions'><button type='button' class='secondary' id='cancelNewAccount'>Cancel</button><button type='submit' class='primary' id='createLoginAccount'>Create account</button></div></form><p id='loginAccountStatus' class='auth-account-status' role='status' hidden></p></section>`:'' }<div class="wide pwa-install-area"><button type="button" class="secondary full" id="installBookPOS">Install BookPOS on this device</button><small class="muted" id="pwaInstallStatus">Open Chrome menu → Install BookPOS or Add to Home screen.</small></div><small class="auth-footnote">Passwords are PBKDF2-SHA256 hashed in this browser. This is local-device access control; it does not encrypt IndexedDB or replace server-side authentication.</small>${!active.length&&users.length?'<p class="auth-error">No active user account is available. Restore a backup with an active administrator or contact your system administrator.</p>':''}<p class="auth-error" id="authError" role="alert"></p></section></main>`;
- document.querySelector('#authForm').onsubmit=async event=>{
-  event.preventDefault();const data=Object.fromEntries(new FormData(event.target));const error=document.querySelector('#authError');error.textContent='';
+ document.querySelector('#app').innerHTML=`
+  <main class="auth-shell auth-center">
+   <section class="auth-card">
+    <div class="auth-brand"><span>▤</span><div><b>BookPOS</b><small>SMART BOOKSTORE MANAGEMENT</small></div></div>
+    <span class="section-eyebrow">${firstRun?'FIRST-TIME SECURITY SETUP':'SECURE LOCAL SIGN IN'}</span>
+    <h1>${firstRun?'Create your owner account':'Welcome back'}</h1>
+    <p>${firstRun?'Create the first Administrator account for this BookPOS device.':'Sign in to your BookPOS account.'}</p>
+    <form id="authForm" class="form">
+     ${firstRun?`<label class="wide">Your name<input name="name" required maxlength="80" autocomplete="name"></label>`:''}
+     <label class="wide">Username<input id="loginUsername" name="username" required maxlength="40" autocomplete="username"></label>
+     <label class="wide">Password<input name="password" type="password" required minlength="10" maxlength="256" autocomplete="${firstRun?'new-password':'current-password'}"></label>
+     ${firstRun?'<label class="wide">Confirm password<input name="confirm" type="password" required minlength="10" maxlength="256" autocomplete="new-password"></label>':''}
+     <div class="wide"><button class="primary full" id="authSubmit">${firstRun?'Create Administrator account':'Sign in'}</button></div>
+    </form>
+    ${!firstRun?`
+     <div class="auth-signup-switch" id="signUpPrompt"><span>Don't have an account?</span><button type="button" id="showSignUp">Sign up</button></div>
+     <form id="signUpForm" class="form" hidden>
+      <label class="wide">Full name<input name="signupName" required maxlength="80" autocomplete="name"></label>
+      <label class="wide">Username<input name="signupUsername" required maxlength="40" autocomplete="username"></label>
+      <label class="wide">Password<input name="signupPassword" type="password" required minlength="10" maxlength="256" autocomplete="new-password"></label>
+      <label class="wide">Confirm password<input name="signupConfirmPassword" type="password" required minlength="10" maxlength="256" autocomplete="new-password"></label>
+      <div class="wide"><button type="submit" class="primary full" id="createSignUpAccount">Create account</button></div>
+      <div class="auth-signup-switch auth-signup-back"><span>Already have an account?</span><button type="button" id="showSignIn">Sign in</button></div>
+     </form>
+    `:''}
+    <p id="authStatus" class="auth-account-status" role="status" hidden></p>
+    <div class="wide pwa-install-area"><button type="button" class="secondary full" id="installBookPOS">Install BookPOS on this device</button><small class="muted" id="pwaInstallStatus">Open Chrome menu → Install BookPOS or Add to Home screen.</small></div>
+    <small class="auth-footnote">Passwords are PBKDF2-SHA256 hashed in this browser. This is local-device access control; it does not encrypt IndexedDB or replace server-side authentication.</small>
+    ${!active.length&&users.length?'<p class="auth-error">No active user account is available. Create a new account or restore an administrator from a backup.</p>':''}
+    <p class="auth-error" id="authError" role="alert"></p>
+   </section>
+  </main>`;
+ const authForm=document.querySelector('#authForm');
+ const signUpForm=document.querySelector('#signUpForm');
+ const signUpPrompt=document.querySelector('#signUpPrompt');
+ const authError=document.querySelector('#authError');
+ const authStatus=document.querySelector('#authStatus');
+ document.querySelector('#showSignUp')?.addEventListener('click',()=>{
+  authForm.hidden=true;signUpForm.hidden=false;signUpPrompt.hidden=true;
+  authError.textContent='';authStatus.hidden=true;
+  signUpForm.querySelector('[name="signupName"]')?.focus();
+ });
+ document.querySelector('#showSignIn')?.addEventListener('click',()=>{
+  signUpForm.hidden=true;authForm.hidden=false;signUpPrompt.hidden=false;
+  authError.textContent='';signUpForm.reset();
+  document.querySelector('#loginUsername')?.focus();
+ });
+ authForm.onsubmit=async event=>{
+  event.preventDefault();
+  const data=Object.fromEntries(new FormData(event.currentTarget));
+  authError.textContent='';authStatus.hidden=true;
   try{
-   if(firstRun){if(data.password!==data.confirm)throw new Error('Passwords do not match.');const duplicate=users.some(user=>user.username.toLowerCase()===data.username.trim().toLowerCase());if(duplicate)throw new Error('That username already exists.');const user={id:id('USR'),name:data.name.trim(),username:data.username.trim().toLowerCase(),role:'admin',active:true,passwordRecord:await hashPassword(data.password),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};await put('users',user);await refresh();currentUser=createSession(user);installSessionGuard();if(!showStoreProfileSetupIfNeeded())render();return;}
-   const username=data.username.trim().toLowerCase();await refresh();const activeUsers=(state.users||[]).filter(row=>row.active!==false);const lockedUntil=getLoginLockout(username);if(lockedUntil)throw new Error(`Too many failed attempts. Try again in ${Math.ceil((lockedUntil-Date.now())/60000)} minutes.`);const user=activeUsers.find(row=>row.username.toLowerCase()===username);if(!user||!await verifyPassword(data.password,user.passwordRecord)){const locked=recordFailedLogin(username);if(locked)throw new Error('Too many failed attempts. This username is locked for 15 minutes.');throw new Error('Username or password is incorrect.');}clearLoginFailures(username);currentUser=createSession(user);installSessionGuard();view='dashboard';if(!showStoreProfileSetupIfNeeded())render();
-  }catch(err){error.textContent=err.message;}
+   if(firstRun){
+    if(data.password!==data.confirm)throw new Error('Passwords do not match.');
+    const username=data.username.trim().toLowerCase();
+    if(users.some(user=>user.username.toLowerCase()===username))throw new Error('That username already exists.');
+    const user={id:id('USR'),name:data.name.trim(),username,role:'admin',active:true,passwordRecord:await hashPassword(data.password),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+    await put('users',user);await refresh();currentUser=createSession(user);installSessionGuard();
+    if(!showStoreProfileSetupIfNeeded())render();
+    return;
+   }
+   const username=data.username.trim().toLowerCase();
+   await refresh();
+   const activeUsers=(state.users||[]).filter(row=>row.active!==false);
+   const lockedUntil=getLoginLockout(username);
+   if(lockedUntil)throw new Error(`Too many failed attempts. Try again in ${Math.ceil((lockedUntil-Date.now())/60000)} minutes.`);
+   const user=activeUsers.find(row=>row.username.toLowerCase()===username);
+   if(!user||!await verifyPassword(data.password,user.passwordRecord)){
+    const locked=recordFailedLogin(username);
+    if(locked)throw new Error('Too many failed attempts. This username is locked for 15 minutes.');
+    throw new Error('Username or password is incorrect.');
+   }
+   clearLoginFailures(username);currentUser=createSession(user);installSessionGuard();view='dashboard';
+   if(!showStoreProfileSetupIfNeeded())render();
+  }catch(error){authError.textContent=error.message;}
  };
-   const addAccountButton=document.querySelector('#showAddAccount');
-  const addAccountForm=document.querySelector('#newLoginAccount');
-  const accountStatus=document.querySelector('#loginAccountStatus');
-  addAccountButton?.addEventListener('click',()=>{
-   if(!addAccountForm)return;
-   addAccountForm.hidden=!addAccountForm.hidden;
-   addAccountButton.setAttribute('aria-expanded',String(!addAccountForm.hidden));
-   if(!addAccountForm.hidden){if(accountStatus)accountStatus.hidden=true;addAccountForm.querySelector('[name="newName"]')?.focus();}
-  });
-  document.querySelector('#cancelNewAccount')?.addEventListener('click',()=>{
-   addAccountForm?.reset();
-   if(addAccountForm)addAccountForm.hidden=true;
-   addAccountButton?.setAttribute('aria-expanded','false');
-   if(accountStatus)accountStatus.hidden=true;
-  });
-  addAccountForm?.addEventListener('submit',async event=>{
-   event.preventDefault();
-   const button=document.querySelector('#createLoginAccount');
-   const error=document.querySelector('#authError');
-   if(!button||button.disabled)return;
-   button.disabled=true;error.textContent='';
-   try{
-    const data=Object.fromEntries(new FormData(addAccountForm));
-    const name=data.newName.trim(),username=data.newUsername.trim().toLowerCase();
-    const adminUsername=data.adminUsername.trim().toLowerCase();
-    const role=data.newRole;
-    if(!name||!username||!adminUsername)throw new Error('Complete all required account fields.');
-    if(!['cashier','manager'].includes(role))throw new Error('Choose Cashier or Manager. Administrator accounts can only be created from User Access after sign-in.');
-    if(data.newPassword!==data.newConfirmPassword)throw new Error('The new account passwords do not match.');
-    if(username===adminUsername)throw new Error('Choose a different username for the new account.');
-    await refresh();
-    const currentUsers=state.users||[];
-    if(currentUsers.some(user=>user.username.toLowerCase()===username))throw new Error('That username already exists.');
-    const adminLock=getLoginLockout(adminUsername);
-    if(adminLock)throw new Error('Administrator approval is temporarily locked. Try again in '+Math.ceil((adminLock-Date.now())/60000)+' minutes.');
-    const admin=currentUsers.find(user=>user.username.toLowerCase()===adminUsername&&user.role==='admin'&&user.active!==false);
-    if(!admin||!await verifyPassword(data.adminPassword,admin.passwordRecord)){
-     const locked=recordFailedLogin(adminUsername);
-     if(locked)throw new Error('Too many failed Administrator approvals. Try again in 15 minutes.');
-     throw new Error('Administrator username or password is incorrect.');
-    }
-    clearLoginFailures(adminUsername);
-    const account={id:id('USR'),name,username,role,active:true,passwordRecord:await hashPassword(data.newPassword),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
-    await put('users',account);
-    await put('audit',{id:id('LOG'),date:new Date().toISOString(),action:'Create user from sign-in',detail:username+' · '+role+' · approved by '+admin.username});
-    clearLoginFailures(username);
-    await refresh();
-    addAccountForm.reset();
-    addAccountForm.hidden=true;
-    addAccountButton?.setAttribute('aria-expanded','false');
-    const loginUsername=document.querySelector('#loginUsername');
-    if(loginUsername)loginUsername.value=username;
-    if(accountStatus){accountStatus.textContent='Account "'+name+'" created as '+(role==='manager'?'Manager':'Cashier')+'. Sign in above using the new username and password.';accountStatus.hidden=false;}
-   }catch(err){error.textContent=err.message;}
-   finally{button.disabled=false;}
-  });
-
+ signUpForm?.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=document.querySelector('#createSignUpAccount');
+  if(!button||button.disabled)return;
+  button.disabled=true;authError.textContent='';authStatus.hidden=true;
+  try{
+   const data=Object.fromEntries(new FormData(signUpForm));
+   const name=data.signupName.trim(),username=data.signupUsername.trim().toLowerCase();
+   if(!name||!username)throw new Error('Enter your name and username.');
+   if(data.signupPassword!==data.signupConfirmPassword)throw new Error('Passwords do not match.');
+   await refresh();
+   if((state.users||[]).some(user=>user.username.toLowerCase()===username))throw new Error('That username already exists. Choose another one.');
+   const account={id:id('USR'),name,username,role:'cashier',active:true,passwordRecord:await hashPassword(data.signupPassword),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+   await put('users',account);
+   try{await put('audit',{id:id('LOG'),date:new Date().toISOString(),action:'Create self-registered account',detail:username+' · cashier'});}catch(auditError){console.warn('BookPOS account audit could not be saved:',auditError);}
+   await refresh();
+   signUpForm.reset();signUpForm.hidden=true;authForm.hidden=false;signUpPrompt.hidden=false;
+   document.querySelector('#loginUsername').value=username;
+   authStatus.textContent='Account created. Sign in with your new username and password.';
+   authStatus.hidden=false;
+   authForm.querySelector('[name="password"]')?.focus();
+  }catch(error){authError.textContent=error.message;}
+  finally{button.disabled=false;}
+ });
 }
 
 function usersPage(){
