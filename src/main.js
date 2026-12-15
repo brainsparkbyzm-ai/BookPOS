@@ -1941,7 +1941,7 @@ function showStoreProfileSetupIfNeeded(){
 }
 function showAuthenticationScreen(){
  const users=state.users||[],active=users.filter(user=>user.active!==false),firstRun=users.length===0;
- document.querySelector('#app').innerHTML=`<main class="auth-shell auth-center"><section class="auth-card"><div class="auth-brand"><span>▤</span><div><b>BookPOS</b><small>SMART BOOKSTORE MANAGEMENT</small></div></div><span class="section-eyebrow">${firstRun?'FIRST-TIME SECURITY SETUP':'SECURE LOCAL SIGN IN'}</span><h1>${firstRun?'Create your owner account':'Welcome back'}</h1><p>${firstRun?'Create the first Administrator account for this BookPOS device.':'Sign in with your assigned BookPOS username and password.'}</p><form id="authForm" class="form">${firstRun?`<label class="wide">Your name<input name="name" required maxlength="80" autocomplete="name"></label>`:''}<label class="wide">Username<input name="username" required maxlength="40" autocomplete="username"></label><label class="wide">Password<input name="password" type="password" required minlength="10" autocomplete="${firstRun?'new-password':'current-password'}"></label>${firstRun?'<label class="wide">Confirm password<input name="confirm" type="password" required minlength="10" autocomplete="new-password"></label>':''}<div class="wide"><button class="primary full" id="authSubmit">${firstRun?'Create Administrator account':'Sign in to BookPOS'}</button></div></form>${!firstRun?`<div class="wide pwa-install-area recovery-access"><button type="button" class="secondary full" id="recoverLocalAccess">Forgot owner login? Recover access</button><small class="muted">Reset local sign-in accounts only. Store records remain on this device.</small></div>`:'' }<div class="wide pwa-install-area"><button type="button" class="secondary full" id="installBookPOS">Install BookPOS on this device</button><small class="muted" id="pwaInstallStatus">Open Chrome menu → Install BookPOS or Add to Home screen.</small></div><small class="auth-footnote">Passwords are PBKDF2-SHA256 hashed in this browser. This is local-device access control; it does not encrypt IndexedDB or replace server-side authentication.</small>${!active.length&&users.length?'<p class="auth-error">No active user account is available. Restore a backup with an active administrator or contact your system administrator.</p>':''}<p class="auth-error" id="authError" role="alert"></p></section></main>`;
+ document.querySelector('#app').innerHTML=`<main class="auth-shell auth-center"><section class="auth-card"><div class="auth-brand"><span>▤</span><div><b>BookPOS</b><small>SMART BOOKSTORE MANAGEMENT</small></div></div><span class="section-eyebrow">${firstRun?'FIRST-TIME SECURITY SETUP':'SECURE LOCAL SIGN IN'}</span><h1>${firstRun?'Create your owner account':'Welcome back'}</h1><p>${firstRun?'Create the first Administrator account for this BookPOS device.':'Sign in with your assigned BookPOS username and password.'}</p><form id="authForm" class="form">${firstRun?`<label class="wide">Your name<input name="name" required maxlength="80" autocomplete="name"></label>`:''}<label class="wide">Username<input id="loginUsername" name="username" required maxlength="40" autocomplete="username"></label><label class="wide">Password<input name="password" type="password" required minlength="10" autocomplete="${firstRun?'new-password':'current-password'}"></label>${firstRun?'<label class="wide">Confirm password<input name="confirm" type="password" required minlength="10" autocomplete="new-password"></label>':''}<div class="wide"><button class="primary full" id="authSubmit">${firstRun?'Create Administrator account':'Sign in to BookPOS'}</button></div></form>${!firstRun?`<section class='auth-account-tools'><button type='button' class='secondary full' id='showAddAccount' aria-expanded='false' aria-controls='newLoginAccount'>＋ Add new account</button><form id='newLoginAccount' class='form auth-registration-form' hidden><div class='wide auth-registration-heading'><b>Create a staff account</b><small>An existing Administrator must approve this account with their own login.</small></div><label class='wide'>Full name<input name='newName' required maxlength='80' autocomplete='name'></label><label>New username<input name='newUsername' required maxlength='40' autocomplete='off'></label><label>Access role<select name='newRole'><option value='cashier'>Cashier</option><option value='manager'>Manager</option></select></label><label class='wide'>New password<input name='newPassword' type='password' required minlength='10' maxlength='256' autocomplete='new-password'></label><label class='wide'>Confirm new password<input name='newConfirmPassword' type='password' required minlength='10' maxlength='256' autocomplete='new-password'></label><div class='wide auth-admin-approval'><b>Administrator approval</b><small>Enter the existing Administrator’s credentials to authorise account creation.</small></div><label class='wide'>Administrator username<input name='adminUsername' required maxlength='40' autocomplete='username'></label><label class='wide'>Administrator password<input name='adminPassword' type='password' required minlength='10' maxlength='256' autocomplete='current-password'></label><div class='wide actions'><button type='button' class='secondary' id='cancelNewAccount'>Cancel</button><button type='submit' class='primary' id='createLoginAccount'>Create account</button></div></form><p id='loginAccountStatus' class='auth-account-status' role='status' hidden></p></section><div class='wide pwa-install-area recovery-access'><button type='button' class='secondary full' id='recoverLocalAccess'>Forgot owner login? Recover access</button><small class='muted'>Reset local sign-in accounts only. Store records remain on this device.</small></div>`:'' }<div class="wide pwa-install-area"><button type="button" class="secondary full" id="installBookPOS">Install BookPOS on this device</button><small class="muted" id="pwaInstallStatus">Open Chrome menu → Install BookPOS or Add to Home screen.</small></div><small class="auth-footnote">Passwords are PBKDF2-SHA256 hashed in this browser. This is local-device access control; it does not encrypt IndexedDB or replace server-side authentication.</small>${!active.length&&users.length?'<p class="auth-error">No active user account is available. Restore a backup with an active administrator or contact your system administrator.</p>':''}<p class="auth-error" id="authError" role="alert"></p></section></main>`;
  document.querySelector('#authForm').onsubmit=async event=>{
   event.preventDefault();const data=Object.fromEntries(new FormData(event.target));const error=document.querySelector('#authError');error.textContent='';
   try{
@@ -1949,7 +1949,63 @@ function showAuthenticationScreen(){
    const username=data.username.trim().toLowerCase();const lockedUntil=getLoginLockout(username);if(lockedUntil)throw new Error(`Too many failed attempts. Try again in ${Math.ceil((lockedUntil-Date.now())/60000)} minutes.`);const user=active.find(row=>row.username.toLowerCase()===username);if(!user||!await verifyPassword(data.password,user.passwordRecord)){const locked=recordFailedLogin(username);if(locked)throw new Error('Too many failed attempts. This username is locked for 15 minutes.');throw new Error('Username or password is incorrect.');}clearLoginFailures(username);currentUser=createSession(user);installSessionGuard();view='dashboard';if(!showStoreProfileSetupIfNeeded())render();
   }catch(err){error.textContent=err.message;}
  };
- document.querySelector('#recoverLocalAccess')?.addEventListener('click',async event=>{
+   const addAccountButton=document.querySelector('#showAddAccount');
+  const addAccountForm=document.querySelector('#newLoginAccount');
+  const accountStatus=document.querySelector('#loginAccountStatus');
+  addAccountButton?.addEventListener('click',()=>{
+   if(!addAccountForm)return;
+   addAccountForm.hidden=!addAccountForm.hidden;
+   addAccountButton.setAttribute('aria-expanded',String(!addAccountForm.hidden));
+   if(!addAccountForm.hidden){if(accountStatus)accountStatus.hidden=true;addAccountForm.querySelector('[name="newName"]')?.focus();}
+  });
+  document.querySelector('#cancelNewAccount')?.addEventListener('click',()=>{
+   addAccountForm?.reset();
+   if(addAccountForm)addAccountForm.hidden=true;
+   addAccountButton?.setAttribute('aria-expanded','false');
+   if(accountStatus)accountStatus.hidden=true;
+  });
+  addAccountForm?.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const button=document.querySelector('#createLoginAccount');
+   const error=document.querySelector('#authError');
+   if(!button||button.disabled)return;
+   button.disabled=true;error.textContent='';
+   try{
+    const data=Object.fromEntries(new FormData(addAccountForm));
+    const name=data.newName.trim(),username=data.newUsername.trim().toLowerCase();
+    const adminUsername=data.adminUsername.trim().toLowerCase();
+    const role=data.newRole;
+    if(!name||!username||!adminUsername)throw new Error('Complete all required account fields.');
+    if(!['cashier','manager'].includes(role))throw new Error('Choose Cashier or Manager. Administrator accounts can only be created from User Access after sign-in.');
+    if(data.newPassword!==data.newConfirmPassword)throw new Error('The new account passwords do not match.');
+    if(username===adminUsername)throw new Error('Choose a different username for the new account.');
+    await refresh();
+    const currentUsers=state.users||[];
+    if(currentUsers.some(user=>user.username.toLowerCase()===username))throw new Error('That username already exists.');
+    const adminLock=getLoginLockout(adminUsername);
+    if(adminLock)throw new Error('Administrator approval is temporarily locked. Try again in '+Math.ceil((adminLock-Date.now())/60000)+' minutes.');
+    const admin=currentUsers.find(user=>user.username.toLowerCase()===adminUsername&&user.role==='admin'&&user.active!==false);
+    if(!admin||!await verifyPassword(data.adminPassword,admin.passwordRecord)){
+     const locked=recordFailedLogin(adminUsername);
+     if(locked)throw new Error('Too many failed Administrator approvals. Try again in 15 minutes.');
+     throw new Error('Administrator username or password is incorrect.');
+    }
+    clearLoginFailures(adminUsername);
+    const account={id:id('USR'),name,username,role,active:true,passwordRecord:await hashPassword(data.newPassword),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+    await put('users',account);
+    await put('audit',{id:id('LOG'),date:new Date().toISOString(),action:'Create user from sign-in',detail:username+' · '+role+' · approved by '+admin.username});
+    clearLoginFailures(username);
+    await refresh();
+    addAccountForm.reset();
+    addAccountForm.hidden=true;
+    addAccountButton?.setAttribute('aria-expanded','false');
+    const loginUsername=document.querySelector('#loginUsername');
+    if(loginUsername)loginUsername.value=username;
+    if(accountStatus){accountStatus.textContent='Account "'+name+'" created as '+(role==='manager'?'Manager':'Cashier')+'. Sign in above using the new username and password.';accountStatus.hidden=false;}
+   }catch(err){error.textContent=err.message;}
+   finally{button.disabled=false;}
+  });
+document.querySelector('#recoverLocalAccess')?.addEventListener('click',async event=>{
   const button=event.currentTarget;
   const confirmed=window.confirm('Recover BookPOS access on this browser? This removes all saved local login accounts, then lets you create a new Owner account. Books, sales, stock, customers, suppliers, expenses, accounting, settings and audit history will be kept. This does not recover or change accounts on other devices.');
   if(!confirmed)return;
