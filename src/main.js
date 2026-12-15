@@ -17,6 +17,7 @@ import { mergeStoreSettings } from './modules/settings.js';
 import { encryptBackup, decryptBackup, isEncryptedBackup } from './modules/backup-crypto.js';
 import { connectThermalPrinter, thermalPrinterConnected, testThermalPrinter, printThermalReceipt, disconnectThermalPrinter, thermalPrinterSupported } from './modules/thermal-printer.js';
 import './style.css';
+import './theme.js';
 
 const stores=['books','sales','expenses','purchases','customers','suppliers','settings','audit','returns','ledger','accounts','journalEntries','users','syncMeta'];
 let state={},currentUser=null,view='dashboard',cart=[],posScanStop=null,inventoryLookupStop=null,inventoryEntryStop=null,supplierPurchaseStop=null,cartDiscount=0,cartPayment='Cash',cartPaymentStatus='paid',cartAmountPaid=0,cartCashTendered=0,cartCustomer='',sidebarOpen=true,sessionIdleTimer=null,sessionGuardBound=false;
@@ -193,10 +194,22 @@ function layout(body){
  document.querySelector('#app').innerHTML=`
   <aside class="sidebar ${sidebarOpen?'':'sidebar-off'}" id="mainSidebar" aria-hidden="${!sidebarOpen}">
    <div class="brand">${settings().storeLogoDataUrl?`<img class="brand-mark brand-logo" src="${esc(settings().storeLogoDataUrl)}" alt="">`:`<b class="brand-mark">▤</b>`}<span class="brand-copy">Book<span>POS</span><small>SMART BOOKSTORE SYSTEM</small></span></div>
-   <div class="nav-caption">WORKSPACE</div>
-   ${navItem('dashboard','⌂','Overview')}${navItem('pos','▣','New Sale')}${navItem('sales','▤','Sales History')}${navItem('returns','↩','Returns & Refunds')}${navItem('books','▥','Books & Inventory')}${navItem('customers','♙','Customers')}${navItem('suppliers','♧','Suppliers & Purchases')}${navItem('ledger','⇄','Accounts Ledger')}${navItem('accounting','∑','Accounting')}${navItem('expenses','↗','Expenses')}${navItem('reports','▤','Reports')}
-   <div class="nav-caption lower">PREFERENCES</div>${currentUser?.role==='admin'?navItem('users','♙','User Access'):''}${currentUser?.role==='admin'?navItem('settings','⚙','Settings'):''}
-   <div class="side-foot"><i></i><div><b>Local database</b><small>Saved on this device</small></div></div>
+   <div class="nav-group"><div class="nav-caption">MAIN</div>
+    ${navItem('dashboard','⌂','Overview')}
+   </div>
+   <div class="nav-group"><div class="nav-caption">SALES</div>
+    ${navItem('pos','▣','New Sale / POS')}${navItem('sales','▤','Sales History')}${navItem('returns','↩','Returns & Refunds')}
+   </div>
+   <div class="nav-group"><div class="nav-caption">STOCK & PEOPLE</div>
+    ${navItem('books','▥','Books & Inventory')}${navItem('customers','♙','Customers')}${navItem('suppliers','♧','Suppliers & Purchases')}
+   </div>
+   <div class="nav-group"><div class="nav-caption">FINANCE</div>
+    ${navItem('ledger','⇄','Accounts Ledger')}${navItem('accounting','∑','Accounting')}${navItem('expenses','↗','Expenses')}${navItem('reports','▤','Reports')}
+   </div>
+   <div class="nav-group"><div class="nav-caption">ADMIN</div>
+    ${currentUser?.role==='admin'?navItem('users','♙','User Access'):''}${currentUser?.role==='admin'?navItem('settings','⚙','Settings'):''}
+   </div>
+   <div class="side-foot"><i></i><div class="side-foot-copy"><b>${esc(shopName)}</b><small>${esc(currentUser?.name||'Local user')} · ${esc(ROLE_LABELS[currentUser?.role]||'USER')}</small><small>BookPOS v1.2.55 · Local device</small></div></div>
   </aside>
   <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
   <main class="workspace-main ${view === 'dashboard' ? 'workspace-overview' : view === 'sales' ? 'workspace-sales' : 'workspace-subpage'}">
@@ -205,6 +218,7 @@ function layout(body){
     <div class="header-context"><div class="header-eyebrow">BOOKPOS <span>/</span> STORE WORKSPACE</div><h1>${title()}</h1><p>Manage your bookstore with clarity and confidence.</p></div>
     <div class="header-actions">
      <label class="global-search"><span aria-hidden="true">⌕</span><input id="globalSearch" type="search" autocomplete="off" placeholder="Search products, barcodes…"><kbd>ENTER</kbd></label>
+     <button type="button" class="theme-toggle" id="themeToggle" data-theme-toggle aria-label="Toggle light and dark theme" title="Toggle light and dark theme">◐</button>
      <div class="store-profile"><span class="store-avatar">${esc((currentUser?.name||initials).trim().split(/\s+/).slice(0,2).map(v=>v[0]||'').join('').toUpperCase())}</span><span><b>${esc(currentUser?.name||shopName)}</b><small>${esc(ROLE_LABELS[currentUser?.role]||'LOCAL WORKSPACE')}</small></span></div>
      <button type="button" class="secondary logout-button" id="logout">Log out</button><span class="date-pill">${esc(dateLabel)}</span>
     </div>
@@ -315,40 +329,37 @@ function dashboard(){
 
  layout(`<div class="dashboard-clean-page">
 
- <section class="dashboard-clean-welcome">
-  <span class="section-eyebrow">YOUR STORE AT A GLANCE</span>
-  <h2>Welcome to ${esc(shopName)}</h2>
-  <p class="dashboard-clean-slogan">${esc(slogan)}</p>
-  <p class="dashboard-clean-description">Your store, your business, all in one simple workspace.</p>
- </section>
-
-
- <section class="metrics dashboard-metrics">
-  ${card('Sales today',fmt(todayRevenue),todaySales.length+' completed bills','↗','green')}
-  ${card('Transactions today',String(todaySales.length),'Completed invoices','▤','sage')}
-  ${card('Units in stock',stockUnits.toLocaleString(),'Across all products','▥','brass')}
-  ${card('Customers',String(state.customers.length),'Saved customer accounts','♙','warning')}
- </section>
- <section class="dashboard-clean-actions">
-  <button type="button" class="dashboard-start-sale" data-go="pos">
-   <span class="dashboard-action-icon">▣</span>
-   <span class="dashboard-action-copy">
-    <small>READY TO CHECK OUT?</small>
-    <strong>Start a Sale</strong>
-    <em>Open billing and create a new transaction</em>
-   </span>
-   <span class="dashboard-action-arrow">→</span>
-  </button>
-
-  <button type="button" class="dashboard-add-product" data-go="books">
-   <span class="dashboard-add-icon">＋</span>
-   <strong>Add Product</strong>
-   <small>Add books and stationery to your inventory</small>
-   <span class="dashboard-add-arrow">Open inventory →</span>
-  </button>
- </section>
-
- 
+  <section class="dashboard-clean-welcome">
+   <div class="dashboard-welcome-copy">
+    <span class="section-eyebrow">YOUR STORE AT A GLANCE</span>
+    <h2>Welcome to ${esc(shopName)}</h2>
+    <p class="dashboard-clean-slogan">${esc(slogan)}</p>
+    <p class="dashboard-clean-description">Your store, your business, all in one simple workspace.</p>
+   </div>
+   <div class="dashboard-clean-actions">
+    <button type="button" class="dashboard-start-sale" data-go="pos">
+     <span class="dashboard-action-icon">▣</span>
+     <span class="dashboard-action-copy">
+      <small>READY TO CHECK OUT?</small>
+      <strong>Start a Sale</strong>
+      <em>Open billing and create a new transaction</em>
+     </span>
+     <span class="dashboard-action-arrow">→</span>
+    </button>
+    <button type="button" class="dashboard-add-product" data-go="books">
+     <span class="dashboard-add-icon">＋</span>
+     <strong>Add Product</strong>
+     <small>Add books and stationery to your inventory</small>
+     <span class="dashboard-add-arrow">Open inventory →</span>
+    </button>
+   </div>
+  </section>
+  <section class="metrics dashboard-metrics">
+   ${card('Sales today',fmt(todayRevenue),todaySales.length+' completed bills','↗','green')}
+   ${card('Transactions today',String(todaySales.length),'Completed invoices','▤','sage')}
+   ${card('Units in stock',stockUnits.toLocaleString(),'Across all products','▥','brass')}
+   ${card('Customers',String(state.customers.length),'Saved customer accounts','♙','warning')}
+  </section>
  <section class="dashboard-overview-grid">
   <section class="panel dashboard-sales-overview">
    <div class="panel-head"><div><span class="section-eyebrow">SALES PERFORMANCE</span><h3>Sales overview</h3><p>Recorded sales over the last seven days</p></div><span class="dashboard-panel-tag">LAST 7 DAYS</span></div>
