@@ -1745,3 +1745,181 @@ html, body, #app, #app>main, .workspace-main, .page-content{
 .metric small{
   color:#405342;
 }
+
+
+/* =========================================================
+   FINAL PALETTE CORRECTION — ALL SAGE SECTIONS + BLACK TEXT
+   Strong final overrides for every BookPOS page.
+   ========================================================= */
+:root{
+  --bp-ivory:#FAF7EF;
+  --bp-section-sage:#B7C8AD;
+  --bp-section-sage-soft:#C5D2BC;
+  --bp-section-sage-deep:#A7B99D;
+  --bp-tomato:#E66B5A;
+  --bp-tomato-deep:#C85143;
+  --bp-ink:#111111;
+  --bp-text:#111111;
+  --bp-muted:#111111;
+  --bp-sage:#111111;
+  --bp-sage-dark:#111111;
+}
+
+/* Off-white is the only page/canvas background. */
+html,body,#app,#app>main,#app>main .page-content{
+  background-color:#FAF7EF!important;
+  color:#111111!important;
+}
+
+/* EVERY semantic section, panel, dashboard tile, card and workspace surface is sage. */
+#app>main .page-content section,
+#app>main .page-content .panel,
+#app>main .page-content .metric,
+#app>main .page-content .welcome-strip,
+#app>main .page-content [class*="-panel"],
+#app>main .page-content [class*="-card"],
+#app>main .page-content [class*="-section"],
+#app>main .page-content [class*="-summary"],
+#app>main .page-content [class*="-workspace"],
+#app>main .page-content [class*="-metrics"],
+#app>main .page-content [class*="-overview"],
+#app>main .page-content [class*="-details"],
+#app>main .page-content [class*="-grid"],
+#app>main .page-content [class*="-list"],
+#app>main .page-content .table-wrap,
+#app>main .page-content .table-responsive,
+#app>main .page-content .data-table-wrap,
+#app>main .page-content fieldset{
+  background-color:#B7C8AD!important;
+  border-color:rgba(43,63,43,.28)!important;
+  color:#111111!important;
+}
+
+/* Sage is consistent inside cards too; avoid hidden white sub-panels. */
+#app>main .page-content .panel-head,
+#app>main .page-content .panel-period,
+#app>main .page-content .inventory-toolbar,
+#app>main .page-content .inventory-control-toolbar,
+#app>main .page-content .supplier-profile-details,
+#app>main .page-content .supplier-movement-note,
+#app>main .page-content .statement-total,
+#app>main .page-content table,
+#app>main .page-content thead,
+#app>main .page-content tbody,
+#app>main .page-content tr,
+#app>main .page-content th,
+#app>main .page-content td{
+  background-color:#B7C8AD!important;
+}
+
+/* Dark black typography everywhere in the application, including navigation. */
+#app,#app *{
+  color:#111111!important;
+  -webkit-text-fill-color:#111111;
+}
+#app input::placeholder,
+#app textarea::placeholder{
+  color:#252525!important;
+  opacity:1!important;
+}
+
+/* Sidebar/navigation follows the same sage + black palette. */
+#app>.sidebar{
+  background:#B7C8AD!important;
+  border-right:1px solid rgba(43,63,43,.28)!important;
+  color:#111111!important;
+}
+#app>.sidebar .brand,
+#app>.sidebar .brand-copy,
+#app>.sidebar .brand-copy>span,
+#app>.sidebar .brand-copy small,
+#app>.sidebar .sidebar-slider,
+#app>.sidebar .sidebar-slider-copy strong,
+#app>.sidebar .sidebar-slider-copy small,
+#app>.sidebar .nav,
+#app>.sidebar .nav .nav-icon,
+#app>.sidebar .nav-caption,
+#app>.sidebar .side-foot,
+#app>.sidebar .side-foot b,
+#app>.sidebar .side-foot small{
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+}
+#app>.sidebar .nav,
+#app>.sidebar .sidebar-slider{
+  background:rgba(255,255,255,.18)!important;
+  border-color:rgba(43,63,43,.22)!important;
+}
+#app>.sidebar .nav.active{
+  background:#A7B99D!important;
+  box-shadow:none!important;
+}
+
+/* Popup/dialog windows remain tomato red, with dark black text. */
+#app .shade>.modal,
+#app .modal,
+#app .journal-modal,
+#app .person-account-modal,
+#app .store-profile-setup-modal,
+#app .camera-permission-dialog,
+#app .camera-permission-overlay .camera-permission-dialog{
+  background-color:#E66B5A!important;
+  border-color:rgba(117,42,34,.38)!important;
+  color:#111111!important;
+}
+#app .modal *,
+#app .journal-modal *,
+#app .person-account-modal *,
+#app .store-profile-setup-modal *,
+#app .camera-permission-dialog *{
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+}
+#app .modal input,#app .modal select,#app .modal textarea,
+#app .journal-modal input,#app .journal-modal select,#app .journal-modal textarea,
+#app .person-account-modal input,#app .person-account-modal select,#app .person-account-modal textarea,
+#app .store-profile-setup-modal input,#app .store-profile-setup-modal select,#app .store-profile-setup-modal textarea,
+#app .camera-permission-dialog input,#app .camera-permission-dialog select,#app .camera-permission-dialog textarea{
+  background:#FFF9F3!important;
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+}
+
+/* Checkout and financial totals remain tomato red and black. */
+#app .bill-line.total,
+#app .statement-total,
+#app .people-card-balance,
+#app .total-card,
+#app .grand-total,
+#app .invoice-total,
+#app .cart-total,
+#app .pos-total,
+#app .total-summary,
+#app .total-row{
+  background-color:#E66B5A!important;
+  border-color:rgba(117,42,34,.38)!important;
+  color:#111111!important;
+}
+#app .bill-line.total *,
+#app .statement-total *,
+#app .people-card-balance *,
+#app .total-card *,
+#app .grand-total *,
+#app .invoice-total *,
+#app .cart-total *,
+#app .pos-total *,
+#app .total-summary *,
+#app .total-row *{
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+}
+
+/* Form fields stay light so black values are clearly readable. */
+#app>main .page-content input,
+#app>main .page-content select,
+#app>main .page-content textarea{
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+  background-color:#FFFDF8;
+  border-color:rgba(43,63,43,.34)!important;
+}
