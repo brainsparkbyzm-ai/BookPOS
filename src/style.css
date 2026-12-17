@@ -1923,3 +1923,34 @@ html,body,#app,#app>main,#app>main .page-content{
   background-color:#FFFDF8;
   border-color:rgba(43,63,43,.34)!important;
 }
+
+
+/* Include standalone sign-in/register and non-dashboard sections in the same palette. */
+#app section,
+#app .auth-card,
+#app .user-create-form,
+#app .account-register-panel,
+#app .people-panel,
+#app .people-form,
+#app .purchase-form,
+#app .inventory-panel,
+#app .inventory-scanner-panel,
+#app .report-filter-panel,
+#app .supplier-scanner-panel,
+#app .supplier-workspace-panel,
+#app .supplier-purchase-control-panel,
+#app .supplier-bills-panel,
+#app .supplier-movement-panel{
+  background-color:#B7C8AD!important;
+  border-color:rgba(43,63,43,.28)!important;
+  color:#111111!important;
+}
+#app .auth-card *,
+#app .user-create-form *,
+#app .account-register-panel *,
+#app .people-panel *,
+#app .people-form *,
+#app .purchase-form *{
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+}
