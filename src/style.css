@@ -1583,3 +1583,165 @@ td small{color:#52645B}
 *::-webkit-scrollbar { width:7px!important; height:7px!important; display:block!important; }
 *::-webkit-scrollbar-thumb { background:rgba(47,111,98,.28); border-radius:20px; }
 *::-webkit-scrollbar-track { background:rgba(25,44,42,.045); }
+
+
+/* =========================================================
+   BOOKPOS WARM SAGE + TOMATO THEME
+   Palette-only update: preserve existing layout and behavior.
+   ========================================================= */
+:root{
+  --bp-ivory:#FAF7EF;
+  --bp-section-sage:#B7C8AD;
+  --bp-section-sage-soft:#C5D2BC;
+  --bp-section-sage-deep:#A7B99D;
+  --bp-tomato:#E66B5A;
+  --bp-tomato-deep:#C85143;
+  --bp-border:#A6B89E;
+  --bp-soft:#E6EDE1;
+  --bp-green-soft:#E1EBDD;
+  --bp-danger:#C85143;
+  --bp-danger-soft:#FBE4DF;
+  --bp-shadow:0 10px 26px rgba(49,72,51,.10);
+}
+
+/* Off-white canvas across every app view. */
+html, body, #app, #app>main, .workspace-main, .page-content{
+  background-color:var(--bp-ivory);
+}
+
+/* Sage green for all major content sections, panels and cards. */
+.panel,
+.metric,
+.welcome-strip,
+.auth-card,
+.account-register-panel,
+.dashboard-return-panel,
+.inventory-panel,
+.inventory-stat-card,
+.inventory-category-card,
+.people-panel,
+.people-card,
+.people-summary-grid,
+.scan-result-card,
+.pos-cart-panel,
+.sales-history-panel,
+.report-filter-panel,
+.supplier-workspace-panel,
+.supplier-purchase-control-panel,
+.supplier-bills-panel,
+.supplier-movement-panel,
+.supplier-profile-details,
+.supplier-workspace-metrics .metric,
+.advanced-settings-grid .panel{
+  background:var(--bp-section-sage)!important;
+  border-color:rgba(62,91,61,.24)!important;
+  box-shadow:0 8px 22px rgba(49,72,51,.09);
+}
+
+/* Subsections and table headers remain within the sage palette. */
+.panel-period,
+.inventory-toolbar,
+.inventory-control-toolbar,
+.supplier-movement-note,
+.statement-grid,
+.people-card-stats,
+.people-card-head{
+  background-color:var(--bp-section-sage-soft);
+}
+.panel table thead,
+.sales-history-panel table thead,
+.supplier-bills-panel table thead{
+  background:var(--bp-section-sage-deep);
+}
+.panel table tbody tr,
+.sales-history-panel table tbody tr,
+.supplier-bills-panel table tbody tr{
+  background:transparent;
+}
+.panel table tbody tr:hover,
+.sales-history-panel table tbody tr:hover,
+.supplier-bills-panel table tbody tr:hover{
+  background:rgba(255,255,255,.22);
+}
+
+/* Tomato red surfaces for modal and popup windows. */
+.shade>.modal,
+.modal,
+.journal-modal,
+.person-account-modal,
+.store-profile-setup-modal,
+.camera-permission-dialog{
+  background:var(--bp-tomato)!important;
+  border-color:rgba(117,42,34,.34)!important;
+  color:#34231F!important;
+  box-shadow:0 25px 70px rgba(89,39,31,.27);
+}
+.modal h1,.modal h2,.modal h3,.modal h4,
+.journal-modal h1,.journal-modal h2,.journal-modal h3,.journal-modal h4,
+.person-account-modal h1,.person-account-modal h2,.person-account-modal h3,.person-account-modal h4,
+.store-profile-setup-modal h1,.store-profile-setup-modal h2,.store-profile-setup-modal h3,.store-profile-setup-modal h4,
+.camera-permission-dialog h1,.camera-permission-dialog h2,.camera-permission-dialog h3,.camera-permission-dialog h4{
+  color:#34231F!important;
+}
+.modal input,.modal select,.modal textarea,
+.journal-modal input,.journal-modal select,.journal-modal textarea,
+.person-account-modal input,.person-account-modal select,.person-account-modal textarea,
+.store-profile-setup-modal input,.store-profile-setup-modal select,.store-profile-setup-modal textarea,
+.camera-permission-dialog input,.camera-permission-dialog select,.camera-permission-dialog textarea{
+  background:#FFF9F3;
+  border-color:rgba(117,42,34,.25);
+}
+
+/* Tomato red for checkout totals and financial total summaries. */
+.bill-line.total,
+.statement-total,
+.people-card-balance,
+.total-card,
+.grand-total,
+.invoice-total,
+.cart-total,
+.pos-total,
+.total-summary,
+.total-row{
+  background:var(--bp-tomato)!important;
+  border-color:rgba(117,42,34,.32)!important;
+  border-radius:10px;
+  color:#34231F!important;
+  padding:12px 14px;
+}
+.bill-line.total strong,
+.statement-total strong,
+.people-card-balance strong,
+.total-card strong,
+.grand-total strong,
+.invoice-total strong,
+.cart-total strong,
+.pos-total strong,
+.total-summary strong,
+.total-row strong{
+  color:#34231F!important;
+}
+
+/* Keep interactive controls readable on the new colored surfaces. */
+.panel input,.panel select,.panel textarea,
+.metric input,.metric select,.metric textarea,
+.welcome-strip input,.welcome-strip select,.welcome-strip textarea,
+.people-card input,.people-card select,.people-card textarea,
+.inventory-stat-card input,.inventory-stat-card select,.inventory-stat-card textarea,
+.supplier-profile-details input,.supplier-profile-details select,.supplier-profile-details textarea{
+  background:#FFFCF7;
+}
+.panel .panel-head h3,
+.panel h3,
+.metric strong,
+.welcome-strip h2,
+.people-card strong,
+.inventory-stat-card strong{
+  color:#24352A;
+}
+.panel .muted,
+.panel small,
+.panel p,
+.metric small{
+  color:#405342;
+}
