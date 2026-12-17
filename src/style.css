@@ -1446,3 +1446,140 @@ td small{color:#52645B}
  }
 }
 * { scrollbar-width: none !important; } *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+
+
+/* =========================================================
+   GLOBAL ALIGNMENT + RESPONSIVE CONSISTENCY PASS
+   Layout-only: preserve existing views, controls and behavior.
+   ========================================================= */
+#app, #app > main, .workspace-main, .page-content { min-width:0; }
+#app > main, .workspace-main { width:auto; max-width:none; }
+.page-content { width:100%; max-width:100%; align-items:stretch; }
+.page-content > * { min-width:0; max-width:100%; }
+.page-content .panel,
+.page-content .metrics,
+.page-content .dashboard-grid,
+.page-content .settings-grid,
+.page-content .advanced-settings-grid { min-width:0; }
+.page-content .panel { overflow-wrap:anywhere; }
+.page-content img, .page-content svg, .page-content canvas { max-width:100%; }
+.page-content input, .page-content select, .page-content textarea { max-width:100%; min-width:0; }
+.page-content button { max-width:100%; }
+.page-content .panel-head { min-width:0; flex-wrap:wrap; }
+.page-content .panel-head > * { min-width:0; }
+.page-content .metrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.page-content .dashboard-grid { grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr); }
+.page-content .table-wrap,
+.page-content .table-responsive,
+.page-content .data-table-wrap { width:100%; max-width:100%; min-width:0; overflow-x:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; }
+.page-content table { max-width:100%; }
+.page-content .table-wrap table,
+.page-content .table-responsive table,
+.page-content .data-table-wrap table { width:100%; }
+.page-content form { min-width:0; max-width:100%; }
+.page-content form > * { min-width:0; }
+.page-content label { min-width:0; }
+.page-content .form-grid,
+.page-content .form-row,
+.page-content .settings-grid,
+.page-content .advanced-settings-grid { min-width:0; }
+.page-content .actions,
+.page-content .toolbar,
+.page-content .button-row { display:flex; align-items:center; flex-wrap:wrap; gap:10px; min-width:0; }
+.page-content pre,
+.page-content code { max-width:100%; overflow-wrap:anywhere; }
+.inventory-control-toolbar { min-width:0; }
+.inventory-products-panel, .inventory-stock-overview,
+.inventory-categories-section, .supplier-workspace-panel,
+.supplier-purchase-control-panel, .supplier-bills-panel,
+.supplier-movement-panel { min-width:0; max-width:100%; }
+.sales-history-panel { min-width:0; }
+.sales-history-panel .table-wrap { overflow-x:auto; }
+.pos-grid, .pos-product-searchbar, .checkout { min-width:0; }
+
+@media (max-width: 1180px) {
+  #app > main { padding-left:24px; padding-right:24px; }
+  .page-content .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .page-content .dashboard-grid { grid-template-columns:minmax(0,1fr); }
+  .page-content .recent-panel,
+  .page-content .quick-panel { grid-column:1; }
+  .app-header { gap:14px; }
+  .header-actions { gap:9px; }
+}
+@media (max-width: 900px) {
+  #app > main { padding:20px 18px 36px; }
+  .app-header { align-items:flex-start; }
+  .header-context { min-width:0; }
+  .header-actions { flex-wrap:wrap; }
+  .global-search { width:min(100%,280px); }
+  .inventory-control-toolbar { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .inventory-search-action { grid-column:1/-1; }
+}
+@media (max-width: 760px) {
+  #app > main,
+  #app>.sidebar.sidebar-off~main { margin-left:0!important; padding:68px 14px 28px!important; }
+  #app > .sidebar { width:min(290px,86vw); }
+  .app-header { display:flex; flex-direction:column; align-items:stretch; gap:12px; margin-bottom:16px; padding-bottom:14px; }
+  .header-context { padding-right:42px; }
+  .app-header h1 { font-size:22px; }
+  .header-actions { display:grid; grid-template-columns:minmax(0,1fr) auto; justify-content:stretch; gap:9px; }
+  .global-search { grid-column:1/-1; width:100%; min-width:0; }
+  .store-profile { min-width:0; }
+  .date-pill { justify-self:end; }
+  .logout-button { grid-column:1/-1; width:100%; }
+  .page-content { gap:13px; }
+  .page-content .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .page-content .dashboard-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .page-content .panel { padding:14px; border-radius:13px; }
+  .page-content .panel-head { align-items:flex-start; gap:9px; }
+  .page-content .panel-head h3, .page-content .panel h3 { overflow-wrap:anywhere; }
+  .welcome-strip { align-items:flex-start; flex-direction:column; gap:12px; }
+  .welcome-strip h2 { font-size:21px; }
+  .welcome-actions { width:100%; }
+  .welcome-actions button { flex:1 1 130px; }
+  .quick { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .inventory-control-toolbar { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; padding:12px; }
+  .inventory-control-toolbar button { min-width:0; white-space:normal; }
+  .inventory-search-action { grid-column:1/-1; }
+  .inventory-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .supplier-selector-row { align-items:stretch; flex-direction:column; }
+  .supplier-selector-row label { width:100%; }
+  .supplier-workspace-actions { width:100%; }
+  .supplier-workspace-actions button { flex:1 1 140px; }
+  .sales-history-panel { padding:14px!important; }
+  .sales-history-panel table { min-width:760px; }
+  .sidebar-reopen { top:10px; left:10px; }
+}
+@media (max-width: 520px) {
+  #app > main,
+  #app>.sidebar.sidebar-off~main { padding-left:11px!important; padding-right:11px!important; }
+  .page-content .metrics { grid-template-columns:minmax(0,1fr); }
+  .metric { min-height:104px; }
+  .quick { grid-template-columns:minmax(0,1fr); }
+  .page-content .panel { padding:12px; }
+  .inventory-control-toolbar { grid-template-columns:minmax(0,1fr); }
+  .inventory-search-action { grid-column:1; }
+  .inventory-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .inventory-stat-card { padding:11px; min-height:108px; }
+  .inventory-category-card summary { grid-template-columns:minmax(0,1fr) auto; gap:8px; padding:12px; }
+  .inventory-category-total { justify-self:end; }
+  .inventory-category-health { grid-column:1/-1; }
+  .supplier-profile-main { grid-template-columns:minmax(0,1fr); }
+  .bill-header-meta { grid-template-columns:minmax(0,1fr); }
+  .bill-header-meta span:first-child { grid-column:auto; }
+  .checkout .bill-line.total strong { font-size:23px!important; }
+  .page-content .primary,
+  .page-content .secondary,
+  .page-content .danger-btn { min-height:42px; }
+}
+@media (max-width: 360px) {
+  .inventory-stat-grid { grid-template-columns:minmax(0,1fr); }
+  .header-actions { grid-template-columns:minmax(0,1fr); }
+  .date-pill { justify-self:start; }
+  .store-profile { grid-row:auto; }
+}
+/* Keep horizontal table overflow discoverable and usable on touch screens. */
+* { scrollbar-width:thin!important; }
+*::-webkit-scrollbar { width:7px!important; height:7px!important; display:block!important; }
+*::-webkit-scrollbar-thumb { background:rgba(47,111,98,.28); border-radius:20px; }
+*::-webkit-scrollbar-track { background:rgba(25,44,42,.045); }
