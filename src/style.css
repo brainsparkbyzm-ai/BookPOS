@@ -1799,3 +1799,34 @@ html,body,#app,#app>main{
   outline:3px solid #E8412C!important;
   outline-offset:2px;
 }
+
+
+/* Final user-approved rule: every interactive button is tomato red. */
+#app button,
+#app button.primary,
+#app button.secondary,
+#app button.danger-btn,
+#app button.mini,
+#app button.nav,
+#app button.sidebar-slider,
+#app button.logout-button,
+#app button.checkout-button,
+#app [role="button"]{
+  background-color:#E8412C!important;
+  border-color:#E8412C!important;
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+}
+#app button:hover:not(:disabled),
+#app [role="button"]:hover{
+  background-color:#D93624!important;
+  border-color:#D93624!important;
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+}
+#app button:disabled{
+  background-color:#E8412C!important;
+  border-color:#E8412C!important;
+  color:#111111!important;
+  opacity:.55;
+}
