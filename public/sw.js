@@ -1,4 +1,4 @@
-const CACHE = 'bookpos-v128';
+const CACHE = 'bookpos-theme-v129-20261218';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icons/bookpos-192.png', '/icons/bookpos-512.png', '/icons/bookpos-512-maskable.png'];
 
 self.addEventListener('install', event => {
