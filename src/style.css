@@ -1830,3 +1830,153 @@ html,body,#app,#app>main{
   color:#111111!important;
   opacity:.55;
 }
+
+
+/* GLOBAL THEME ENFORCEMENT — every BookPOS screen, including authentication */
+/* Palette: page #F7F5EF | section #9CAF88 | action/popup/total #E8412C | text #111111 */
+:root{
+  --bp-ivory:#F7F5EF!important;
+  --bp-white:#F7F5EF!important;
+  --bp-ink:#111111!important;
+  --bp-text:#111111!important;
+  --bp-muted:#111111!important;
+  --bp-sage:#9CAF88!important;
+  --bp-sage-dark:#9CAF88!important;
+  --bp-section-sage:#9CAF88!important;
+  --bp-section-sage-soft:#9CAF88!important;
+  --bp-section-sage-deep:#9CAF88!important;
+  --bp-soft:#9CAF88!important;
+  --bp-green-soft:#9CAF88!important;
+  --bp-tomato:#E8412C!important;
+  --bp-danger:#E8412C!important;
+  --bp-danger-soft:#E8412C!important;
+  --bp-border:rgba(17,17,17,.22)!important;
+  color:#111111!important;
+  background:#F7F5EF!important;
+}
+
+/* Off-white is the single canvas for the whole app and signed-out screen. */
+html,body,#app,#app>main,#app .auth-shell,#app .page-content{
+  background:#F7F5EF!important;
+  color:#111111!important;
+}
+#app .workspace-main{background:#F7F5EF!important}
+#app .app-header,
+#app>.sidebar{
+  background:#9CAF88!important;
+  border-color:rgba(17,17,17,.22)!important;
+  color:#111111!important;
+  box-shadow:none!important;
+}
+
+/* Sage on every structural section, panel, card, dashboard tile and data surface. */
+#app .page-content :is(
+  section,article,.panel,.metric,.dashboard-clean-page,
+  .dashboard-clean-welcome,.dashboard-clean-actions,.dashboard-clean-recent,
+  .dashboard-return-panel,.pos-intro,.pos-products-panel,.pos-cart-panel,
+  .inventory-panel,.inventory-scanner-panel,.settings-profile,.settings-backup,
+  .settings-notice,.table-wrap,.table-responsive,.data-table-wrap,
+  .people-card,.people-panel,.supplier-panel,.supplier-workspace,
+  .catalogue-card,.inventory-category-card,.inventory-stat-card,
+  [class*="-panel"],[class*="-card"],[class*="-section"],
+  [class*="-summary"],[class*="-workspace"],[class*="-overview"],
+  [class*="-metrics"]
+),
+#app .auth-card{
+  background:#9CAF88!important;
+  border-color:rgba(17,17,17,.22)!important;
+  color:#111111!important;
+  box-shadow:none!important;
+}
+
+/* Table headers, rows and table containers stay sage on every screen. */
+#app .page-content :is(table,thead,tbody,tfoot,tr,th,td),
+#app .page-content .table-wrap{
+  background-color:#9CAF88!important;
+  color:#111111!important;
+  border-color:rgba(17,17,17,.18)!important;
+}
+#app .page-content tbody tr:hover,
+#app .page-content tbody tr:hover td{background:#9CAF88!important}
+
+/* Every readable label, heading, caption and status is dark black. */
+#app,#app *{
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+}
+#app input::placeholder,
+#app textarea::placeholder{color:#222222!important;opacity:1!important}
+#app .section-eyebrow,#app .header-eyebrow{color:#111111!important}
+
+/* Inputs and editable fields remain off-white for legibility. */
+#app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#app select,#app textarea,
+#app .global-search,#app .search-wrap{
+  background:#F7F5EF!important;
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+  border-color:rgba(17,17,17,.28)!important;
+}
+#app input:disabled,#app select:disabled,#app textarea:disabled{
+  background:#F0EEE7!important;color:#111111!important;
+}
+
+/* All buttons and button-like controls are tomato red across login and app pages. */
+#app button,#app [role="button"],#app input[type="button"],#app input[type="submit"],
+#app input[type="reset"],#app .upload{
+  background:#E8412C!important;
+  border-color:#E8412C!important;
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+  box-shadow:none!important;
+}
+#app button:hover:not(:disabled),#app [role="button"]:hover,
+#app input[type="button"]:hover,#app input[type="submit"]:hover{
+  background:#D93624!important;
+  border-color:#D93624!important;
+  color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+}
+#app button:disabled{background:#E8412C!important;color:#111111!important;opacity:.55}
+#app button.nav,#app button.nav.active,#app .sidebar-slider,
+#app .sidebar-hamburger,#app .logout-button{background:#E8412C!important;color:#111111!important}
+
+/* All dialogs/popups and total-value blocks are tomato red. */
+#app .shade>.modal,#app .modal,#app .journal-modal,
+#app .person-account-modal,#app .store-profile-setup-modal,
+#app .camera-permission-dialog,#app [role="dialog"]{
+  background:#E8412C!important;
+  border-color:rgba(17,17,17,.28)!important;
+  color:#111111!important;
+  box-shadow:0 18px 48px rgba(17,17,17,.18)!important;
+}
+#app .modal :is(input,select,textarea){
+  background:#F7F5EF!important;color:#111111!important;
+  -webkit-text-fill-color:#111111!important;
+}
+#app .bill-line.total,#app .statement-total,#app .grand-total,
+#app .invoice-total,#app .cart-total,#app .pos-total,
+#app .total-summary,#app .total-row,#app [class*="total-card"],
+#app [class*="grand-total"],#app [class*="invoice-total"]{
+  background:#E8412C!important;
+  border-color:rgba(17,17,17,.25)!important;
+  color:#111111!important;
+}
+#app .bill-line.total *,#app .statement-total *,#app .grand-total *,
+#app .invoice-total *,#app .cart-total *,#app .pos-total *,
+#app .total-summary *,#app .total-row *{
+  color:#111111!important;-webkit-text-fill-color:#111111!important;
+}
+
+/* Keep the authentication card on sage and the viewport around it off-white. */
+#app:has(.auth-shell.auth-center){background:#F7F5EF!important}
+#app .auth-shell.auth-center{background:#F7F5EF!important}
+#app .auth-shell .auth-card{background:#9CAF88!important}
+#app .auth-shell .auth-card .auth-brand,
+#app .auth-shell .auth-card .form{color:#111111!important}
+#app .auth-shell .auth-card input{background:#F7F5EF!important}
+
+/* Focus indicators use tomato instead of the removed brass accent. */
+#app button:focus-visible,#app input:focus-visible,
+#app select:focus-visible,#app textarea:focus-visible,
+#app a:focus-visible{outline:3px solid #E8412C!important;outline-offset:2px}
